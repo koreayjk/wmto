@@ -950,6 +950,16 @@ export const en: Messages = {
       noCandidates: "You can write for members with a confirmed 1:1 or a referral exchanged.", alreadyWrote: "Written",
       ask: "Ask for a testimonial", askPick: "Who to ask", askSend: "Send request", asked: "Request sent.", saved: "Sent. We will let you know when they decide.", error: "Could not send. You may have already written one, or have no shared work.",
     },
+    presentations: {
+      nav: "Presentations", title: "Gathering presentations",
+      sub: "Upload the 20–30 second business pitch slides used in turn at each gathering, and the longer featured-speaker presentation. Only members of your tent can view them.",
+      featured: { title: "This week's featured speaker", none: "No speaking order yet. It will appear here once the tent leader sets it.", topic: "Topic", deck: "View presentation", noDeck: "No slides uploaded yet", upcoming: "Upcoming speakers", you: "Your turn is coming up! Upload your slides in advance." },
+      mine: { title: "My presentation files", empty: "Nothing uploaded yet.", pitch: "30-second pitch slides", feature: "Featured-speaker slides", pitchHint: "One or two slides shown in turn at the gathering. Your most recent upload is what other members see.", featureHint: "Slides for your longer turn as featured speaker.", add: "Upload", kind: "Type", titleLabel: "Title", descLabel: "Description (optional)", file: "Choose file", fileHint: "PDF, PPT (PPTX) or image · up to 25MB", upload: "Upload", uploading: "Uploading…", remove: "Delete", confirmRemove: "Delete this file?", open: "Open",
+        errors: { type: "Only PDF, PPT or image files can be uploaded.", size: "The file is too large (25MB max).", generic: "Could not upload. Please try again in a moment.", demo: "Uploading is not available in the demo.", title: "Please enter a title." } },
+      library: { title: "Tent presentation library", sub: "The 30-second pitch slides members use at gatherings.", open: "View pitch slides", none: "No slides yet", features: "Featured-speaker slides" },
+      leader: { title: "Manage speaking order (tent leader)", auto: "Auto-fill the next 8 weeks", autoHint: "Fills upcoming gatherings that have no speaker, starting with the member who has gone longest without speaking. To set one gathering by hand, edit it on the meeting-plan screen.", added: "Assigned speakers to {n} gatherings", none: "Nothing to assign, or every gathering already has a speaker", edit: "Change in meeting plan" },
+      card: "View 30-second pitch slides",
+    },
     circles: {
       nav: "Partner circles", title: "Partner circles", sub: "Small groups of 3–6 who can connect each other's client bases. Share referral opportunities each week.",
       mine: "My circle", none: "You are not in a circle yet. Your tent leader will group you with others.", members: "Members", leave: "Leave",

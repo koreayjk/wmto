@@ -23,6 +23,7 @@ export default async function More() {
   }
   links.push({ href: "/connect/academy", ...it.academy });
   if (me.role === "mentor" || me.role === "partner") links.push({ href: "/connect/growth", ...it.growth });
+  if (me.role === "mentor") links.push({ href: "/connect/presentations", name: getMessages(locale).connect.presentations.nav, text: getMessages(locale).connect.presentations.title });
   if (me.role === "mentor") links.push({ href: "/connect/circles", name: getMessages(locale).connect.circles.nav, text: getMessages(locale).connect.circles.title });
   if (me.role === "mentor") links.push({ href: "/connect/testimonials", name: getMessages(locale).connect.testimonials.nav, text: getMessages(locale).connect.testimonials.title });
   if (me.role === "mentor") links.push({ href: "/connect/records", name: getMessages(locale).connect.records.nav, text: getMessages(locale).connect.records.title });

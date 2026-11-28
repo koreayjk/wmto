@@ -7,7 +7,7 @@ export type MemberCard = {
   id: string; name: string; photo_url: string | null; chapter: string | null; joined_at: string; is_me: boolean;
   business_name: string | null; industry: string | null; intro: string | null; keywords: string | null; years: number | null;
   website: string | null; church: string | null; faith_story: string | null; business_address: string | null; business_phone: string | null;
-  contact_shared: boolean; phone: string | null; email: string | null; met: number; last_met: string | null; ref_sent: number; ref_received: number;
+  pitch?: { id: string; title: string; file_name: string | null; file_type: string | null } | null; contact_shared: boolean; phone: string | null; email: string | null; met: number; last_met: string | null; ref_sent: number; ref_received: number;
 };
 export type CardLabels = Record<string, string>;
 const f = (s: string, v: Record<string, string | number>) => Object.entries(v).reduce((a, [k, x]) => a.replace(`{${k}}`, String(x)), s);
@@ -17,8 +17,8 @@ function Row({ k, children }: { k: string; children: ReactNode }) {
 }
 
 /** 텐트 회원 카드를 누르면 상세 정보 팝업을 엽니다(서버 액션으로 불러옴). */
-export function MemberCardTrigger({ id, load, labels, locale, className, children }: {
-  id: string; load: (id: string) => Promise<MemberCard | null>; labels: CardLabels; locale: "ko" | "en"; className?: string; children: ReactNode;
+export function MemberCardTrigger({ id, load, openDeck, labels, locale, className, children }: {
+  id: string; load: (id: string) => Promise<MemberCard | null>; openDeck?: (id: string) => Promise<string | null>; labels: CardLabels; locale: "ko" | "en"; className?: string; children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [data, setData] = useState<MemberCard | null>(null);
@@ -92,6 +92,14 @@ export function MemberCardTrigger({ id, load, labels, locale, className, childre
                 {data.faith_story && <Row k={labels.faith}>{data.faith_story}</Row>}
                 <Row k={labels.joined}>{dt(data.joined_at)}</Row>
               </dl>
+
+              {data.pitch && openDeck && (
+                <p className="mt-4">
+                  <button type="button" className="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white" onClick={async () => {
+                    try { const u = await openDeck(data.pitch!.id); if (u) window.open(u, "_blank", "noopener,noreferrer"); else alert(labels.error); } catch { alert(labels.error); }
+                  }}>{labels.pitch} · {data.pitch.title}</button>
+                </p>
+              )}
 
               {!data.is_me && (
                 <section className="mt-5 rounded-2xl bg-tint p-4">

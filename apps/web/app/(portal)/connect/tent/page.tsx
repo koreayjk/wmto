@@ -7,6 +7,7 @@ import { getPortalLocale } from "@/lib/locale";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { Avatar } from "@/components/connect/Avatar";
 import { MemberCardTrigger, type MemberCard } from "@/components/connect/MemberCardDialog";
+import { openPresentation } from "../presentations/actions";
 import { Card, PageTitle, labelCls } from "@/components/connect/ui";
 
 type Tent = { id: string; name: string; region: string | null; via: "own" | "mentor" };
@@ -103,7 +104,7 @@ export default async function TentPage({ searchParams }: { searchParams: Promise
     const ways = (p.contribution_types ?? []).map((k) => m.contribution[k as keyof typeof m.contribution]).filter(Boolean).join(" · ");
     return (
       <li key={p.id}>
-       <MemberCardTrigger id={p.id} load={memberCard} labels={t.card} locale={locale} className="flex w-full gap-3 rounded-2xl bg-white/90 p-4 text-left ring-1 ring-black/[0.06] transition hover:bg-white hover:ring-accent/40">
+       <MemberCardTrigger id={p.id} load={memberCard} openDeck={openPresentation} labels={{ ...t.card, pitch: m.presentations.card }} locale={locale} className="flex w-full gap-3 rounded-2xl bg-white/90 p-4 text-left ring-1 ring-black/[0.06] transition hover:bg-white hover:ring-accent/40">
         <Avatar name={p.name} url={p.photo_url} size={46} />
         <span className="block min-w-0 flex-1">
         <span className="flex items-center justify-between gap-2">
