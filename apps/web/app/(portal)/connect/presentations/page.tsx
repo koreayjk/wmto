@@ -16,13 +16,13 @@ type Mine = { id: string; kind: "pitch" | "feature"; title: string; description:
 
 const kb = (n: number | null) => (n ? (n >= 1048576 ? `${(n / 1048576).toFixed(1)}MB` : `${Math.max(1, Math.round(n / 1024))}KB`) : "");
 
-export default async function PresentationsPage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+export default async function PresentationsPage({ searchParams }: { searchParams: Promise<{ t?: string; event?: string }> }) {
   const locale = await getPortalLocale();
   const { me, supabase, demo, viewAs } = await requireMe();
   if (me.role !== "mentor") redirect("/connect");
   const m = getMessages(locale).connect;
   const t = m.presentations;
-  const { t: want } = await searchParams;
+  const { t: want, event: wantEvent } = await searchParams;
 
   const { data: mine } = await supabase.rpc("my_tents");
   const tents = (mine ?? []) as { id: string; name: string }[];
@@ -30,13 +30,17 @@ export default async function PresentationsPage({ searchParams }: { searchParams
     return <div className="space-y-4"><PageTitle sub={t.sub}>{t.title}</PageTitle><Card><p className="text-soft">{m.tent.noTent}</p></Card></div>;
   }
   const cur = tents.find((x) => x.id === want) ?? tents[0];
-  const [{ data: sd }, { data: ld }, { data: md }, { data: lead }] = await Promise.all([
+  const [{ data: sd }, { data: ld }, { data: md }, { data: lead }, { data: ad }] = await Promise.all([
     supabase.rpc("featured_schedule", { p_chapter: cur.id }),
     supabase.rpc("tent_presentations", { p_chapter: cur.id }),
     supabase.from("presentations").select("id,kind,title,description,file_name,file_size,created_at").eq("member_id", me.id).order("created_at", { ascending: false }),
     !demo && !viewAs ? supabase.from("chapter_leaders").select("chapter_id").eq("member_id", me.id).eq("chapter_id", cur.id).limit(1) : Promise.resolve({ data: [] }),
+    supabase.rpc("tent_feature_archive", { p_chapter: cur.id }),
   ]);
-  const sched = ((sd ?? []) as Sched[]).filter((s) => new Date(s.held_on).getTime() >= Date.now() - 3 * 3600_000);
+  const archive = (ad ?? []) as { event_id: string; held_on: string; title: string; member_id: string; name: string; photo_url: string | null; topic: string | null; decks: number }[];
+  const allSched = (sd ?? []) as Sched[];
+  const sched = allSched.filter((s) => new Date(s.held_on).getTime() >= Date.now() - 3 * 3600_000);
+  const myEvents = allSched.filter((s) => s.member_id === me.id).map((s) => ({ id: s.event_id, label: `${fmtDateTime(s.held_on, locale)} · ${s.title}` }));
   const lib = (ld ?? []) as LibRow[];
   const myList = (md ?? []) as Mine[];
   const isLeader = ((lead ?? []) as unknown[]).length > 0;
@@ -117,10 +121,27 @@ export default async function PresentationsPage({ searchParams }: { searchParams
           )}
           <div className="mt-5 border-t border-black/[0.07] pt-4">
             <h3 className="mb-3 text-sm font-semibold">{t.mine.add}</h3>
-            <PresentationUploader prepare={prepareUpload as never} finish={finishUpload as never} labels={labels} errors={errs} disabled={false} />
+            <PresentationUploader prepare={prepareUpload as never} finish={finishUpload as never} labels={labels} errors={errs} disabled={false} events={myEvents} defaultEvent={myEvents.find((e) => e.id === wantEvent)?.id} defaultKind={myEvents.some((e) => e.id === wantEvent) ? "feature" : undefined} />
           </div>
         </Card>
       </div>
+
+      <Card title={t.archive.title} className="lg:col-span-full">
+        <p className="mb-4 text-sm text-soft">{t.archive.sub}</p>
+        {archive.length === 0 ? <p className="text-soft">{t.archive.none}</p> : (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {archive.slice(0, 12).map((a) => (
+              <li key={a.event_id}>
+                <Link href={`/connect/meeting/${a.event_id}`} className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/[0.06] hover:ring-accent/40">
+                  <Avatar name={a.name} url={a.photo_url} size={44} />
+                  <span className="min-w-0 flex-1"><b className="block font-display">{a.name}</b><span className="block truncate text-xs text-soft">{fmtDateTime(a.held_on, locale)}{a.topic ? ` · ${a.topic}` : ""}</span></span>
+                  <span className="shrink-0 text-xs text-accent">{t.archive.decks.replace("{n}", String(a.decks))}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card title={t.library.title} className="lg:col-span-full">
         <p className="mb-4 text-sm text-soft">{t.library.sub}</p>

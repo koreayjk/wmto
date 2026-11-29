@@ -20,14 +20,15 @@ export function OpenDeck({ id, open, label, className, errorText }: { id: string
 }
 
 type Prepare = (name: string, size: number) => Promise<{ ok: true; path: string; token: string } | { ok: false; error: string }>;
-type Finish = (kind: "pitch" | "feature", title: string, description: string, path: string, name: string, type: string, size: number) => Promise<{ ok: boolean; error?: string }>;
+type Finish = (kind: "pitch" | "feature", title: string, description: string, path: string, name: string, type: string, size: number, eventId?: string) => Promise<{ ok: boolean; error?: string }>;
 
 /** 자료 올리기: 파일은 브라우저가 저장소로 직접 올리고(25MB까지), 서버는 주소 발급과 등록만 합니다. */
-export function PresentationUploader({ prepare, finish, labels, errors, disabled }: { prepare: Prepare; finish: Finish; labels: Labels; errors: Labels; disabled?: boolean }) {
+export function PresentationUploader({ prepare, finish, labels, errors, disabled, events, defaultEvent, defaultKind }: { prepare: Prepare; finish: Finish; labels: Labels; errors: Labels; disabled?: boolean; events?: { id: string; label: string }[]; defaultEvent?: string; defaultKind?: "pitch" | "feature" }) {
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
+  const [kindSel, setKindSel] = useState<"pitch" | "feature">(defaultKind ?? "pitch");
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,7 +45,7 @@ export function PresentationUploader({ prepare, finish, labels, errors, disabled
       const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
       const up = await sb.storage.from("wmto-slides").uploadToSignedUrl(p.path, p.token, file, { contentType: file.type || undefined });
       if (up.error) { setMsg(errors.generic); return; }
-      const f = await finish(kind, title, String(fd.get("description") ?? ""), p.path, file.name, file.type, file.size);
+      const f = await finish(kind, title, String(fd.get("description") ?? ""), p.path, file.name, file.type, file.size, kind === "feature" ? String(fd.get("event") ?? "") || undefined : undefined);
       if (!f.ok) { setMsg(errors[f.error ?? "generic"] ?? errors.generic); return; }
       form.current?.reset(); setFileName("");
     } catch { setMsg(errors.generic); } finally { setBusy(false); }
@@ -55,9 +56,13 @@ export function PresentationUploader({ prepare, finish, labels, errors, disabled
     <form ref={form} onSubmit={submit} data-demo-allow className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[11rem_1fr]">
         <label className="block"><span className="mb-1.5 block text-sm font-medium">{labels.kind}</span>
-          <select name="kind" className={input} defaultValue="pitch"><option value="pitch">{labels.pitch}</option><option value="feature">{labels.feature}</option></select></label>
+          <select name="kind" className={input} value={kindSel} onChange={(e) => setKindSel(e.target.value === "feature" ? "feature" : "pitch")}><option value="pitch">{labels.pitch}</option><option value="feature">{labels.feature}</option></select></label>
         <label className="block"><span className="mb-1.5 block text-sm font-medium">{labels.titleLabel}</span><input name="title" maxLength={120} className={input} /></label>
       </div>
+      {kindSel === "feature" && events && events.length > 0 && (
+        <label className="block"><span className="mb-1.5 block text-sm font-medium">{labels.event}</span>
+          <select name="event" className={input} defaultValue={defaultEvent ?? events[0].id}>{events.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}<option value="">{labels.eventNone}</option></select></label>
+      )}
       <label className="block"><span className="mb-1.5 block text-sm font-medium">{labels.descLabel}</span><input name="description" maxLength={600} className={input} /></label>
       <label className="flex flex-wrap items-center gap-3 rounded-2xl bg-tint p-3 text-sm">
         <span className="rounded-full bg-white px-4 py-2 font-medium text-accent ring-1 ring-black/10">{labels.file}</span>

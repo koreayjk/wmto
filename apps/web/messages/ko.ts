@@ -951,6 +951,7 @@ export const ko = {
       sections: { welcome: "환영과 기도", word: "말씀 한 토막", newcomers: "새 회원·손님 인사", featured: "나눔 발표", sharing: "소개와 감사 나눔", requests: "이번 주 도움 요청", prayer: "기도 제목과 마무리" },
       featured: { title: "나눔 발표자", topic: "발표 주제(선택)", none: "아직 정하지 않았어요", suggest: "추천(가장 오래 발표하지 않은 분)", never: "아직 발표 안 함", last: "마지막 발표 {d}" },
       edit: { title: "순서와 발표자 정하기", save: "저장", saved: "저장했습니다.", error: "저장하지 못했습니다.", hint: "0분으로 두면 그 순서는 건너뜁니다." },
+      materials: { title: "발표 자료", featured: "이번 모임 발표자", pastFeatured: "발표자", noDeck: "아직 올라온 자료가 없어요.", open: "자료 보기", pitches: "참석한 분들의 30초 소개 자료", pitchesHint: "모임에 참석한 회원이 올려 둔 최신 소개 자료입니다.", mineUpload: "내 발표 자료 올리기", archive: "발표 자료 보관함", none: "이 모임에는 발표자가 정해져 있지 않아요.", topic: "주제" },
       recap: { title: "모임 요약", members: "텐트 회원", attended: "출석", notices: "미리 알린 결석", signups: "참가 신청", guests: "함께한 손님", post: "후기 글로 올리기", posted: "텐트 후기로 올렸습니다.", postTitle: "{t} 후기", postBody: "{a}명이 함께했고, 손님 {g}명이 함께했습니다. 미리 알려 주신 결석은 {n}건입니다. 나눔 발표: {f}. 함께해 주셔서 감사합니다." },
     },
     testimonials: {
@@ -965,8 +966,9 @@ export const ko = {
       nav: "발표 자료", title: "모임 발표 자료",
       sub: "모임에서 돌아가며 하는 20~30초 사업 소개 자료와, 한 주에 한 분이 길게 하는 발표 자료를 올리고 함께 봅니다. 같은 텐트 회원만 볼 수 있어요.",
       featured: { title: "이번 주 발표자", none: "아직 발표 순서가 없어요. 텐트장이 정하면 이곳에 나타납니다.", topic: "주제", deck: "발표 자료 보기", noDeck: "아직 자료를 올리지 않았어요", upcoming: "다음 발표 순서", you: "내 차례가 곧 와요! 발표 자료를 미리 올려 두세요." },
-      mine: { title: "내 발표 자료", empty: "아직 올린 자료가 없어요.", pitch: "30초 소개 자료", feature: "발표자 자료", pitchHint: "모임에서 돌아가며 보여 주는 한두 장짜리 소개 자료예요. 가장 최근에 올린 자료가 다른 회원에게 보입니다.", featureHint: "내 차례에 길게 발표할 때 쓰는 자료예요.", add: "자료 올리기", kind: "종류", titleLabel: "제목", descLabel: "설명(선택)", file: "파일 선택", fileHint: "PDF, PPT(PPTX), 이미지 · 25MB 이하 · PDF를 권장해요(바로 열어 볼 수 있어요)", upload: "올리기", uploading: "올리는 중…", remove: "삭제", confirmRemove: "이 자료를 삭제할까요?", open: "열기",
+      mine: { title: "내 발표 자료", empty: "아직 올린 자료가 없어요.", pitch: "30초 소개 자료", feature: "발표자 자료", pitchHint: "모임에서 돌아가며 보여 주는 한두 장짜리 소개 자료예요. 가장 최근에 올린 자료가 다른 회원에게 보입니다.", featureHint: "내 차례에 길게 발표할 때 쓰는 자료예요.", add: "자료 올리기", kind: "종류", titleLabel: "제목", descLabel: "설명(선택)", file: "파일 선택", fileHint: "PDF, PPT(PPTX), 이미지 · 25MB 이하 · PDF를 권장해요(바로 열어 볼 수 있어요)", upload: "올리기", uploading: "올리는 중…", remove: "삭제", confirmRemove: "이 자료를 삭제할까요?", open: "열기", event: "어느 모임의 발표인가요", eventNone: "모임을 정하지 않음",
         errors: { type: "PDF, PPT, 이미지 파일만 올릴 수 있어요.", size: "파일이 너무 커요(25MB 이하).", generic: "올리지 못했어요. 잠시 뒤 다시 시도해 주세요.", demo: "체험 모드에서는 올릴 수 없어요.", title: "제목을 적어 주세요." } },
+      archive: { title: "지난 발표", sub: "발표자가 있었던 지난 모임입니다. 눌러서 그날의 자료를 한곳에서 보세요.", open: "그날 자료 보기", decks: "자료 {n}개", none: "아직 지난 발표가 없어요." },
       library: { title: "텐트 발표 자료실", sub: "회원들이 모임에서 쓰는 30초 소개 자료입니다.", open: "소개 자료 보기", none: "아직 자료가 없어요", features: "발표자 자료" },
       leader: { title: "발표 순서 관리(텐트장)", auto: "다음 8주 자동 배정", autoHint: "발표자가 없는 앞으로의 모임에, 가장 오래 발표하지 않은 회원부터 돌아가며 채웁니다. 한 모임씩 직접 정하려면 모임 순서 화면에서 바꾸세요.", added: "{n}개 모임에 발표자를 배정했어요", none: "배정할 모임이 없거나 모두 이미 정해져 있어요", edit: "모임 순서에서 바꾸기" },
       card: "30초 소개 자료 보기",

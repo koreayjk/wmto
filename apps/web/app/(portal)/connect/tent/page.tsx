@@ -187,9 +187,11 @@ export default async function TentPage({ searchParams }: { searchParams: Promise
         {past.length === 0 ? <p className="text-soft">{t.noNext}</p> : (
           <ul className="divide-y divide-black/[0.06]">
             {past.slice(0, 5).map((e) => (
-              <li key={e.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                <span><span className="block font-medium">{e.title}</span><span className="text-xs text-soft">{fmtDate(e.start_at, locale)}{e.me_attended ? ` · ✓ ${t.meAttended}` : ""}</span></span>
-                <span className="shrink-0 text-sm text-soft">{t.attended.replace("{n}", String(e.attended))}</span>
+              <li key={e.id} className="py-3 first:pt-0 last:pb-0">
+                <Link href={`/connect/meeting/${e.id}`} className="flex items-center justify-between gap-3 rounded-lg hover:bg-black/[0.03]">
+                  <span><span className="block font-medium">{e.title}</span><span className="text-xs text-soft">{fmtDate(e.start_at, locale)}{e.me_attended ? ` · ✓ ${t.meAttended}` : ""}</span></span>
+                  <span className="shrink-0 text-sm text-soft">{t.attended.replace("{n}", String(e.attended))} <span className="text-accent">›</span></span>
+                </Link>
               </li>
             ))}
           </ul>

@@ -25,17 +25,18 @@ export async function prepareUpload(fileName: string, fileSize: number): Promise
 }
 
 /** 2단계: 올린 파일을 내 자료로 등록합니다. */
-export async function finishUpload(kind: "pitch" | "feature", title: string, description: string, path: string, fileName: string, fileType: string, fileSize: number): Promise<{ ok: boolean; error?: "title" | "generic" | "demo" }> {
+export async function finishUpload(kind: "pitch" | "feature", title: string, description: string, path: string, fileName: string, fileType: string, fileSize: number, eventId?: string): Promise<{ ok: boolean; error?: "title" | "generic" | "demo" }> {
   const r = await requireMe();
   if (r.demo || r.viewAs) return { ok: false, error: "demo" };
   if (!title.trim()) return { ok: false, error: "title" };
-  const { error } = await r.supabase.rpc("register_presentation", { p_kind: kind, p_title: title, p_description: description, p_path: path, p_name: fileName, p_type: fileType, p_size: fileSize });
+  const { error } = await r.supabase.rpc("register_presentation", { p_kind: kind, p_title: title, p_description: description, p_path: path, p_name: fileName, p_type: fileType, p_size: fileSize, p_event: kind === "feature" && /^[0-9a-f-]{36}$/i.test(eventId ?? "") ? eventId : null });
   if (error) {
     console.error("register_presentation", error.message);
     await createSupabaseAdminClient().storage.from(SLIDE_BUCKET).remove([path]);
     return { ok: false, error: "generic" };
   }
   revalidatePath("/connect/presentations");
+  revalidatePath("/connect/meeting/[id]", "page");
   return { ok: true };
 }
 

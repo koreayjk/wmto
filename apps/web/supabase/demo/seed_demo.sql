@@ -801,6 +801,28 @@ begin
   insert into wmto.learning_logs (member_id, kind, qty, held_on) values (sc, 'discipleship', 2, current_date - 100), (sc, 'book', 1, current_date - 125), (sc, 'scripture', 2, current_date - 150);
 end $o$;
 
+-- 11b) 지난 모임 4번의 발표자와 그날 올린 발표 자료(모임 화면·발표 자료 보관함 시연용)
+do $p$
+declare sc uuid; ch uuid; mems uuid[]; ev record; i int := 0; m uuid; titles text[] := array['우리 가게 고객이 늘어난 세 가지 방법','작은 회사의 세금·회계 점검표','첫 고객을 만나는 영업 이야기','일터에서 제자로 사는 법'];
+begin
+  select id, chapter_id into sc, ch from wmto.members where email = 'demo.showcase.mentor@demo.wmto.invalid';
+  select array_agg(id order by name) into mems from wmto.members where chapter_id = ch and role = 'mentor' and status = 'active' and id <> sc and email like '%@demo.wmto.invalid';
+  if ch is null or coalesce(array_length(mems, 1), 0) < 8 then return; end if;
+  for ev in select id from wmto.events where chapter_id = ch and start_at < now() - interval '1 day' order by start_at desc limit 4 loop
+    i := i + 1;
+    m := mems[2 + i * 5];
+    insert into wmto.meeting_plans (event_id, featured_member, featured_topic, updated_by) values (ev.id, m, titles[i], sc)
+      on conflict (event_id) do update set featured_member = excluded.featured_member, featured_topic = excluded.featured_topic;
+    delete from wmto.presentations where event_id = ev.id;
+    insert into wmto.presentations (member_id, kind, title, description, file_path, file_name, file_type, file_size, event_id, created_at)
+    values (m, 'feature', titles[i], '모임에서 나눈 발표 자료입니다.', '/demo/slides/f' || i || '.pdf', 'feature-' || i || '.pdf', 'application/pdf', 146500, ev.id, now() - (i * 7) * interval '1 day');
+    if i = 1 then
+      insert into wmto.presentations (member_id, kind, title, description, file_path, file_name, file_type, file_size, event_id, created_at)
+      values (m, 'feature', '참고 자료: 체크리스트', '발표에서 말씀드린 점검표입니다.', '/demo/slides/f2.pdf', 'checklist.pdf', 'application/pdf', 120000, ev.id, now() - interval '6 days');
+    end if;
+  end loop;
+end $p$;
+
 -- 11) 성장 지표 주간 확정 점수(지난 12주) — 데모 회원의 추이/지난주 대비 표시용
 do $g$ declare i int; begin for i in reverse 11 .. 0 loop perform wmto.snapshot_growth(now() - make_interval(days => 7 * i)); end loop; end $g$;
 

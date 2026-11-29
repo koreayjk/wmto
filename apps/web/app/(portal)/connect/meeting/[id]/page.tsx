@@ -6,6 +6,12 @@ import { getMessages } from "@/lib/i18n";
 import { getPortalLocale } from "@/lib/locale";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { Card, PageTitle, labelCls } from "@/components/connect/ui";
+import { Avatar } from "@/components/connect/Avatar";
+import { OpenDeck } from "@/components/connect/PresentationParts";
+import { openPresentation } from "../../presentations/actions";
+
+type Deck = { id: string; title: string; description?: string | null; file_name: string | null };
+type Materials = { featured: { member_id: string; name: string; photo_url: string | null; business_name: string | null; topic: string | null; decks: Deck[] } | null; pitches: { member_id: string; name: string; photo_url: string | null; business_name: string | null; industry: string | null; pitch: Deck | null }[] };
 
 const KEYS = ["welcome", "word", "newcomers", "featured", "sharing", "requests", "prayer"] as const;
 const DEFAULT_MIN: Record<(typeof KEYS)[number], number> = { welcome: 10, word: 10, newcomers: 10, featured: 20, sharing: 15, requests: 10, prayer: 10 };
@@ -47,11 +53,13 @@ export default async function Meeting({ params, searchParams }: { params: Promis
   if (!plan) return <div className="space-y-6"><PageTitle eyebrow="Plan">{t.title}</PageTitle><p className="text-soft">{t.noAccess}</p><Link href="/connect/events" className="text-sm underline">{t.back}</Link></div>;
 
   const chapter = plan.event.chapter_id!;
-  const [{ data: peers }, { data: sugg }, { data: recapData }] = await Promise.all([
+  const [{ data: peers }, { data: sugg }, { data: recapData }, { data: matData }] = await Promise.all([
     supabase.rpc("chapter_peers"),
     plan.can_edit ? supabase.rpc("suggest_featured", { p_chapter: chapter }) : Promise.resolve({ data: [] }),
     supabase.rpc("meeting_recap", { p_event: id }),
+    supabase.rpc("meeting_materials", { p_event: id }),
   ]);
+  const mat = matData as Materials | null;
   const people = ((peers ?? []) as { id: string; name: string }[]);
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
   const suggestions = ((sugg ?? []) as { member_id: string; name: string; last_at: string | null }[]);
@@ -82,6 +90,46 @@ export default async function Meeting({ params, searchParams }: { params: Promis
           </ol>
         )}
       </Card>
+
+      {mat && (
+        <Card title={t.materials.title}>
+          {mat.featured ? (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-soft">{past ? t.materials.pastFeatured : t.materials.featured}</p>
+              <p className="mt-2 flex items-center gap-3"><Avatar name={mat.featured.name} url={mat.featured.photo_url} size={48} />
+                <span><b className="font-display text-lg">{mat.featured.name}</b>{mat.featured.business_name && <span className="block text-sm text-soft">{mat.featured.business_name}</span>}</span></p>
+              {mat.featured.topic && <p className="mt-2 text-sm"><span className="text-soft">{t.materials.topic}: </span>{mat.featured.topic}</p>}
+              {mat.featured.decks.length === 0 ? <p className="mt-3 text-sm text-soft">{t.materials.noDeck}</p> : (
+                <ul className="mt-3 divide-y divide-black/[0.06]">
+                  {mat.featured.decks.map((d) => (
+                    <li key={d.id} className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="min-w-0"><b className="break-words">{d.title}</b>{d.description && <span className="block text-xs text-soft">{d.description}</span>}</span>
+                      <OpenDeck id={d.id} open={openPresentation} label={t.materials.open} className="cbtn cbtn-sm shrink-0" errorText={t.materials.noDeck} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {me.id === mat.featured.member_id && !viewAs && <p className="mt-3"><Link href={`/connect/presentations?event=${id}`} className="text-sm font-medium text-accent underline">{t.materials.mineUpload}</Link></p>}
+            </div>
+          ) : <p className="text-soft">{t.materials.none}</p>}
+          {mat.pitches.length > 0 && (
+            <div className="mt-6 border-t border-black/[0.07] pt-5">
+              <h3 className="text-sm font-semibold">{t.materials.pitches}</h3>
+              <p className="mt-1 text-xs text-soft">{t.materials.pitchesHint}</p>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {mat.pitches.map((r) => (
+                  <li key={r.member_id} className="flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-black/[0.06]">
+                    <Avatar name={r.name} url={r.photo_url} size={36} />
+                    <span className="min-w-0 flex-1"><b className="block truncate text-sm">{r.name}</b><span className="block truncate text-xs text-soft">{r.business_name ?? r.industry}</span></span>
+                    {r.pitch && <OpenDeck id={r.pitch.id} open={openPresentation} label={t.materials.open} className="cbtn cbtn-sm shrink-0" errorText={t.materials.noDeck} />}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className="mt-5"><Link href="/connect/presentations" className="text-sm text-soft underline">{t.materials.archive}</Link></p>
+        </Card>
+      )}
 
       {editable && (
         <Card title={t.edit.title}>
