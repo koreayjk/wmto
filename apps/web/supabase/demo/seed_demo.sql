@@ -808,7 +808,7 @@ begin
   select id, chapter_id into sc, ch from wmto.members where email = 'demo.showcase.mentor@demo.wmto.invalid';
   select array_agg(id order by name) into mems from wmto.members where chapter_id = ch and role = 'mentor' and status = 'active' and id <> sc and email like '%@demo.wmto.invalid';
   if ch is null or coalesce(array_length(mems, 1), 0) < 8 then return; end if;
-  for ev in select id from wmto.events where chapter_id = ch and start_at < now() - interval '1 day' order by start_at desc limit 4 loop
+  for ev in select id from wmto.events where chapter_id = ch and start_at < now() order by start_at desc limit 4 loop
     i := i + 1;
     m := mems[2 + i * 5];
     insert into wmto.meeting_plans (event_id, featured_member, featured_topic, updated_by) values (ev.id, m, titles[i], sc)
