@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireMe } from "@/lib/me";
+import { requireMe, hasMission } from "@/lib/me";
 import { getMessages } from "@/lib/i18n";
 import { getPortalLocale } from "@/lib/locale";
 import { currentMonthKst, fmtDate } from "@/lib/format";
@@ -94,7 +94,7 @@ export default async function Growth() {
           {isLeader && <span className="mt-4 flex gap-5 text-sm"><a href="/connect/renewal" className="underline">{rw.nav}</a><a href="/connect/dashboard" className="underline">{getMessages(locale).connect.dashboard.nav}</a></span>}
         </Card>
       )}
-      <Card title={m.stageTitle}>
+      {hasMission(me) && <Card title={m.stageTitle}>
         <StageBar stages={stages} current={me.stage} names={names} desc={m.stageDesc} />
         {sugg.data && (
           <p className="mt-4 border-t border-line pt-4 text-sm">
@@ -102,7 +102,7 @@ export default async function Growth() {
             <span className="block text-soft">{sugg.data.reason} · {g.suggestionNote}</span>
           </p>
         )}
-      </Card>
+      </Card>}
       {!growth.data && (
       <Card title={g.thisMonth}>
         <ul className="divide-y divide-line">
@@ -120,7 +120,7 @@ export default async function Growth() {
         <p className="mt-2 text-xs text-soft">{g.note}</p>
       </Card>
       )}
-      <Card title={g.history}>
+      {hasMission(me) && <Card title={g.history}>
         {(hist.data ?? []).length === 0 ? (
           <p className="text-soft">{g.noHistory}</p>
         ) : (
@@ -133,7 +133,7 @@ export default async function Growth() {
             ))}
           </ul>
         )}
-      </Card>
+      </Card>}
     </div>
   );
 }
