@@ -507,8 +507,8 @@ declare
   thanks text[] := array['좋은 고객을 소개해 주셔서 감사합니다. 덕분에 이번 달 매출이 늘었습니다.','소개해 주신 덕분에 좋은 거래처를 만났습니다. 감사합니다.','꼼꼼하게 챙겨 주셔서 감사합니다.'];
   faiths text[] := array['일터에서 먼저 섬기는 사람이 되기를 기도합니다.','정직한 일터가 가장 좋은 전도라고 믿습니다.','받은 은혜를 이웃과 나누는 사업을 꿈꿉니다.'];
   streets jsonb := '{"강남구":"테헤란로","서초구":"서초대로","마포구":"월드컵북로","송파구":"올림픽로","강서구":"공항대로","영등포구":"영등포로","성북구":"동소문로"}'::jsonb;
-  cnames text[] := array['새벽 기도 모임','식음료·서비스 사업 나눔방','전문직 지식 나눔','온라인·마케팅 스터디','독서 모임','건강·운동 모임'];
-  cpurposes text[] := array['매주 화요일 새벽에 서로의 일터와 가정을 위해 기도합니다.','식당, 카페, 제과제빵 등 서비스 사업의 운영 노하우를 나눕니다.','법률, 세무, 의료 등 전문 지식을 서로의 사업에 나눕니다.','온라인 판매와 마케팅을 함께 공부하고 적용해 봅니다.','한 달에 한 권, 사업과 신앙에 도움이 되는 책을 함께 읽습니다.','함께 걷고 운동하며 건강한 일터를 만들어 갑니다.'];
+  cnames text[] := array['새벽 기도 모임','식음료·서비스 사업 나눔방','전문직 지식 나눔','온라인·마케팅 스터디','독서 모임','건강·운동 모임','신앙과 일터 나눔'];
+  cpurposes text[] := array['매주 화요일 새벽에 서로의 일터와 가정을 위해 기도합니다.','식당, 카페, 제과제빵 등 서비스 사업의 운영 노하우를 나눕니다.','법률, 세무, 의료 등 전문 지식을 서로의 사업에 나눕니다.','온라인 판매와 마케팅을 함께 공부하고 적용해 봅니다.','한 달에 한 권, 사업과 신앙에 도움이 되는 책을 함께 읽습니다.','함께 걷고 운동하며 건강한 일터를 만들어 갑니다.','일터에서 믿음을 어떻게 살아 내는지 사례와 고민을 나눕니다.'];
   cposts text[] := array['이번 주 기도 제목을 나눕니다. 각자 일터에서 만나는 한 사람을 위해 기도해 주세요.','다음 모임은 이번 주 목요일 저녁입니다. 간단한 다과를 준비하겠습니다.','이번 달 매출이 처음으로 목표를 넘었습니다. 함께 기도해 주셔서 감사합니다.','신메뉴를 준비하고 있습니다. 시식해 주실 분을 찾습니다.','세금 신고 시즌입니다. 궁금한 점을 이곳에 남겨 주시면 함께 답을 찾아보겠습니다.','이번 달 읽을 책은 정직한 경영에 관한 책입니다. 함께 읽고 나눠요.','온라인 광고 성과를 비교한 자료를 공유합니다. 필요하신 분은 말씀해 주세요.','이번 주말 아침 산책을 함께합니다. 가볍게 오세요.','새로 오신 분들을 소그룹에서 환영합니다. 편하게 질문해 주세요.','이번 달 소개 목표는 한 분씩입니다. 서로의 고객을 떠올려 봐요.','고객 응대 때 도움이 된 한마디를 나눕니다. 여러분의 경험을 들려주세요.','지난 모임에서 나눈 내용을 정리해 올립니다. 빠진 부분은 댓글로 알려 주세요.'];
   tb text[] := array['약속을 정말 잘 지키시는 분입니다. 소개해 드린 고객도 만족해서 다시 찾고 있습니다.','일에 대한 정직함과 꼼꼼함이 인상적입니다. 믿고 소개할 수 있는 사업가입니다.','1:1 만남에서 제 사업의 방향을 함께 고민해 주셔서 큰 도움이 되었습니다.','어려운 시기에 먼저 연락해 주고 기도해 준 고마운 분입니다.','고객을 대하는 태도가 따뜻해서 소개받은 분들이 모두 좋은 평가를 남겼습니다.','모임에서 늘 새로운 아이디어를 나눠 주셔서 배우는 것이 많습니다.','품질에 대한 고집이 있으면서도 가격 이야기는 합리적으로 해 주셔서 안심하고 맡길 수 있습니다.','새로 온 회원들을 먼저 챙기고 환영해 주는 따뜻한 분입니다.','소개를 받으면 빠르게 연락하고 결과를 꼭 알려 주십니다. 그래서 다음 소개가 자연스럽게 이어집니다.','신앙과 일터를 따로 두지 않고 살아가는 모습에 많은 도전을 받습니다.'];
   ids uuid[]; oth uuid[]; n int; no int; i int; j int; k int; g int; mid uuid; cname text; nm text; a uuid; b uuid; ev uuid; rid uuid; cid uuid; cids uuid[] := '{}';
@@ -684,7 +684,7 @@ begin
 
   -- 8) 동역 소그룹 6개(업종에 맞춰 배정)와 글
   delete from circles where chapter_id = ch;
-  for g in 1..6 loop
+  for g in 1..7 loop
     insert into circles (chapter_id, name, purpose, created_by, created_at) values (ch, cnames[g], cpurposes[g], sc, now() - (60 + g * 7) * interval '1 day') returning id into cid;
     cids := cids || cid;
   end loop;
@@ -697,8 +697,20 @@ begin
     else k := k + 1; g := (array[1,5,6])[1 + k % 3]; end if;
     insert into circle_members (circle_id, member_id, joined_at) values (cids[g], ids[i], now() - (20 + i) * interval '1 day') on conflict do nothing;
   end loop;
-  k := 0;
+  -- 소그룹은 최대 6명: 초과 인원은 일곱 번째(신앙과 일터 나눔) → 6명 미만인 소그룹 순으로 옮깁니다.
   for g in 1..6 loop
+    loop
+      select count(*) into k from circle_members where circle_id = cids[g];
+      exit when k <= 6;
+      select member_id into mid from circle_members where circle_id = cids[g] and member_id <> sc order by joined_at desc limit 1;
+      select count(*) into k from circle_members where circle_id = cids[7];
+      if k < 6 then cid := cids[7];
+      else select c.id into cid from circles c where c.id = any (cids) and (select count(*) from circle_members m where m.circle_id = c.id) < 6 order by (select count(*) from circle_members m where m.circle_id = c.id) limit 1; end if;
+      update circle_members set circle_id = cid where circle_id = cids[g] and member_id = mid;
+    end loop;
+  end loop;
+  k := 0;
+  for g in 1..7 loop
     select array_agg(member_id) into members_in from circle_members where circle_id = cids[g];
     continue when members_in is null;
     for i in 1..4 loop
