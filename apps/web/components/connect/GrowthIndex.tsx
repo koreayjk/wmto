@@ -3,7 +3,7 @@ import { Card } from "@/components/connect/ui";
 import type { getMessages } from "@/lib/i18n";
 
 type Item = { key: "attendance" | "referrals" | "one_to_one" | "visitors" | "service"; actual: number; target: number; max: number; points: number };
-export type GrowthData = { total: number; level: "peg" | "pole" | "canvas" | "lantern"; items: Item[]; history: { weeks_ago: number; total: number }[]; age_days: number; grace: boolean };
+export type GrowthData = { total: number; level: "peg" | "pole" | "canvas" | "lantern"; items: Item[]; history: { weeks_ago: number; total: number }[]; age_days: number; grace: boolean; week?: { start: string; total: number; level: string; prev: number | null; delta: number | null } | null };
 const LEVELS = ["peg", "pole", "canvas", "lantern"] as const;
 const FROM = { peg: 0, pole: 40, canvas: 60, lantern: 80 } as const;
 const ICON = { peg: MapPin, pole: Flag, canvas: Tent, lantern: Lightbulb } as const;
@@ -37,6 +37,13 @@ export function GrowthIndex({ data, t }: { data: GrowthData; t: ReturnType<typeo
             {LEVELS.map((l, n) => <li key={l} className={`h-1.5 flex-1 rounded-full ${n <= idx ? "bg-accent" : "bg-black/10"}`} />)}
           </ol>
           <div className="mt-1.5 flex justify-between text-[11px] text-soft" aria-hidden>{LEVELS.map((l) => <span key={l}>{t.levels[l]}</span>)}</div>
+          {data.week && (
+            <div className="mt-4 rounded-xl bg-tint px-4 py-3 text-sm">
+              <p className="flex items-baseline justify-between gap-3"><span className="text-soft">{t.weekly}</span><b>{data.week.total}{t.score}</b></p>
+              <p className="mt-0.5 text-xs text-soft">{data.week.delta === null ? t.weeklyFirst : data.week.delta === 0 ? t.weeklySame : f(t.weeklyDelta, { n: (data.week.delta > 0 ? "+" : "") + data.week.delta })}</p>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-soft">{t.weeklyNote}</p>
+            </div>
+          )}
           {data.grace && <p className="mt-4 text-xs leading-relaxed text-soft">{t.grace}</p>}
         </div>
 

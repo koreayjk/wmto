@@ -774,6 +774,36 @@ begin
 end
 $cbc$;
 
+-- 11a) 대표 사업가의 91~170일 전 활동(성장 점수 기준이 최근 6개월이라 앞선 석 달도 채웁니다)
+do $o$
+declare sc uuid; ch uuid; oth uuid[]; no int; k int; ev uuid;
+begin
+  select id, chapter_id into sc, ch from wmto.members where email = 'demo.showcase.mentor@demo.wmto.invalid';
+  select array_agg(id order by name) into oth from wmto.members where chapter_id = ch and role = 'mentor' and status = 'active' and id <> sc and email like '%@demo.wmto.invalid';
+  no := coalesce(array_length(oth, 1), 0);
+  if sc is null or no < 4 then return; end if;
+  for ev in select id from wmto.events where chapter_id = ch and start_at < now() - interval '90 days' and start_at > now() - interval '180 days' loop
+    insert into wmto.attendance (event_id, member_id, attended_at) select ev, sc, start_at from wmto.events where id = ev on conflict do nothing;
+  end loop;
+  for k in 1..5 loop
+    insert into wmto.referrals (giver_id, receiver_id, client_name, note, status, created_at)
+    values (sc, oth[1 + (k * 2) % no], '이전 고객 ' || k, '꼭 한번 만나 보시길 권합니다.', (array['won','contacted','won','sent','closed'])[1 + k % 5]::wmto.referral_status, now() - (95 + k * 8) * interval '1 day');
+  end loop;
+  for k in 1..4 loop
+    insert into wmto.one_to_ones (member_a, member_b, held_at, place, duration_min, learned, can_help, next_step, status, confirmed_at, consent_a, consent_b, proof_path)
+    values (sc, oth[1 + (k * 5) % no], now() - (92 + k * 11) * interval '1 day', '온라인', 40, '서로의 사업과 필요를 나눴습니다.', '고객 소개로 도울 수 있어요.', '다음 달에 다시 만나기', 'confirmed', now() - (91 + k * 11) * interval '1 day', true, true,
+            '/demo/one-to-one/' || (1 + k % 4) || '.jpg');
+  end loop;
+  insert into wmto.visitors (chapter_id, invited_by, name, status, attended_at, kind, created_at) values
+    (ch, sc, '문하준', 'joined', now() - interval '110 days', 'guest', now() - interval '120 days'),
+    (ch, sc, '백서연', 'attended', now() - interval '140 days', 'guest', now() - interval '150 days'),
+    (ch, sc, '허도윤', 'attended', now() - interval '95 days', 'guest', now() - interval '100 days');
+  insert into wmto.learning_logs (member_id, kind, qty, held_on) values (sc, 'discipleship', 2, current_date - 100), (sc, 'book', 1, current_date - 125), (sc, 'scripture', 2, current_date - 150);
+end $o$;
+
+-- 11) 성장 지표 주간 확정 점수(지난 12주) — 데모 회원의 추이/지난주 대비 표시용
+do $g$ declare i int; begin for i in reverse 11 .. 0 loop perform wmto.snapshot_growth(now() - make_interval(days => 7 * i)); end loop; end $g$;
+
 -- 결과 확인
 select
   (select count(*) from members where email like '%@demo.wmto.invalid' and role = 'mentor' and status = 'active')  as mentors,
