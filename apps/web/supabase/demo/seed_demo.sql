@@ -513,6 +513,7 @@ declare
   tb text[] := array['약속을 정말 잘 지키시는 분입니다. 소개해 드린 고객도 만족해서 다시 찾고 있습니다.','일에 대한 정직함과 꼼꼼함이 인상적입니다. 믿고 소개할 수 있는 사업가입니다.','1:1 만남에서 제 사업의 방향을 함께 고민해 주셔서 큰 도움이 되었습니다.','어려운 시기에 먼저 연락해 주고 기도해 준 고마운 분입니다.','고객을 대하는 태도가 따뜻해서 소개받은 분들이 모두 좋은 평가를 남겼습니다.','모임에서 늘 새로운 아이디어를 나눠 주셔서 배우는 것이 많습니다.','품질에 대한 고집이 있으면서도 가격 이야기는 합리적으로 해 주셔서 안심하고 맡길 수 있습니다.','새로 온 회원들을 먼저 챙기고 환영해 주는 따뜻한 분입니다.','소개를 받으면 빠르게 연락하고 결과를 꼭 알려 주십니다. 그래서 다음 소개가 자연스럽게 이어집니다.','신앙과 일터를 따로 두지 않고 살아가는 모습에 많은 도전을 받습니다.'];
   ids uuid[]; oth uuid[]; n int; no int; i int; j int; k int; g int; mid uuid; cname text; nm text; a uuid; b uuid; ev uuid; rid uuid; cid uuid; cids uuid[] := '{}';
   members_in uuid[]; vids uuid[]; cat_i int; other_chs uuid[]; oc int := 0; rk text;
+  fevs uuid[]; feat uuid[]; ftopics text[] := array['우리 사업 이야기','이번 달 고객 사례','신제품 소개','작은 사업을 키운 비결'];
 begin
   select id, chapter_id into sc, ch from members where email = 'demo.showcase.mentor@demo.wmto.invalid';
   if sc is null or ch is null then raise notice 'CBC 보강: 대표 사업가의 텐트가 없어 건너뜁니다.'; return; end if;
@@ -736,6 +737,25 @@ begin
       insert into testimonials (author_id, subject_id, body, status, created_at, decided_at)
       values (sc, b, tb[1 + (i * 3 + 1) % 10], 'published', now() - (i * 12) * interval '1 day', now() - (i * 11) * interval '1 day') on conflict do nothing;
     end if;
+  end loop;
+
+  -- 10) 발표 자료: 30초 소개 자료(약 75%)와 발표자 자료, 앞으로의 모임 4번에 발표자 배정(대표는 두 번째). 샘플 PDF 는 public/demo/slides/*.pdf
+  for i in 1..n loop
+    if i % 4 <> 0 or ids[i] = sc then
+      insert into presentations (member_id, kind, title, file_path, file_name, file_type, file_size, created_at)
+      values (ids[i], 'pitch', '30초 소개 자료', '/demo/slides/' || (1 + i % 8) || '.pdf', 'pitch-' || (1 + i % 8) || '.pdf', 'application/pdf', 98900, now() - (i % 30) * interval '1 day');
+    end if;
+    if i % 7 = 0 or ids[i] = sc then
+      insert into presentations (member_id, kind, title, file_path, file_name, file_type, file_size, created_at)
+      values (ids[i], 'feature', ftopics[1 + i % 4], '/demo/slides/f' || (1 + i % 4) || '.pdf', 'feature-' || (1 + i % 4) || '.pdf', 'application/pdf', 146500, now() - (i % 20) * interval '1 day');
+    end if;
+  end loop;
+  select array_agg(id order by start_at) into fevs from (select id, start_at from events where chapter_id = ch and start_at >= now() order by start_at limit 4) e;
+  select array_agg(member_id order by member_id) into feat from (select distinct member_id from presentations where kind = 'feature' and member_id = any (ids) and member_id <> sc) f;
+  for i in 1..coalesce(array_length(fevs, 1), 0) loop
+    insert into meeting_plans (event_id, featured_member, featured_topic, updated_by)
+    values (fevs[i], case when i = 2 then sc else feat[1 + (i - 1) % array_length(feat, 1)] end, ftopics[1 + i % 4], sc)
+    on conflict (event_id) do update set featured_member = excluded.featured_member, featured_topic = excluded.featured_topic;
   end loop;
 
   alter table members enable trigger members_assign_tent;
