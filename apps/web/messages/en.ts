@@ -1075,7 +1075,7 @@ export const en: Messages = {
         hello: "See your activity this week at a glance.", score: "Growth score", refGiven: "Referrals given", refRecv: "{n} received", oneToOne: "1:1 meetings", visitors: "{n} guest(s) invited",
         vsWeek: "{n} pts vs. last week", firstWeek: "First confirmed score", sinceStart: "{p}", tasks: "To do this week", done: "{n}% done", allDone: "You have finished everything for this week. Great work!",
         todo: "Not started", doing: "In progress", pts: "+{n} pts", feed: "Tent updates", feedAll: "See all in the tent", feedEmpty: "No updates yet.", posted: { notice: "posted a notice", recap: "posted a gathering recap" },
-        profile: "My profile", oneToOneBtn: "Log a 1:1", referBtn: "Give a referral", periods: { 90: "Last 90 days", 365: "Last year", 0: "All time" }, peak: "{d} · {n}{u}",
+        profile: "My profile", oneToOneBtn: "Log a 1:1", referBtn: "Give a referral", periods: { 90: "Last 90 days", 365: "Last year", 0: "All time" }, peak: "{d} · {n}{u}", unit: "",
       },
       title: "My activity dashboard", sub: "Your recent activity at a glance, in points and charts.",
       points: "My points", gaugeAria: "{n} points out of 100", detail: "See growth details",

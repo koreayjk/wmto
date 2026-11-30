@@ -1086,7 +1086,7 @@ export const ko = {
         hello: "이번 주 나의 활동을 한눈에 확인해 보세요.", score: "성장 점수", refGiven: "보낸 소개", refRecv: "받은 소개 {n}건", oneToOne: "1:1 만남", visitors: "손님 초대 {n}명",
         vsWeek: "지난주 대비 {n}점", firstWeek: "첫 확정 점수", sinceStart: "{p} 기준", tasks: "이번 주 해볼 일", done: "달성 {n}%", allDone: "이번 주 해볼 일을 모두 마쳤어요. 정말 잘하고 있어요!",
         todo: "시작 전", doing: "진행 중", pts: "+{n}점", feed: "텐트 소식", feedAll: "텐트에서 모두 보기", feedEmpty: "아직 올라온 소식이 없어요.", posted: { notice: "공지를 올렸어요", recap: "모임 후기를 올렸어요" },
-        profile: "내 프로필", oneToOneBtn: "1:1 기록", referBtn: "소개하기", periods: { 90: "최근 90일", 365: "최근 1년", 0: "전체" }, peak: "{d} · {n}{u}",
+        profile: "내 프로필", oneToOneBtn: "1:1 기록", referBtn: "소개하기", periods: { 90: "최근 90일", 365: "최근 1년", 0: "전체" }, peak: "{d} · {n}{u}", unit: "건",
       },
       title: "나의 활동 대시보드", sub: "최근 활동을 포인트와 그래프로 한눈에 봅니다.",
       points: "내 포인트", gaugeAria: "포인트 {n}점(100점 만점)", detail: "성장 지표 자세히 보기",

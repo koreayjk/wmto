@@ -125,8 +125,8 @@ export function MemberDashboard({ g, act, rows, period, metric, dates, tent, ter
             <li key={label} className={`flex items-center gap-4 ${n > 0 ? "sm:pl-6" : ""}`}>
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#f6f6f7]"><I size={24} aria-hidden /></span>
               <span><span className="block text-[15px] font-medium">{label}</span>
-                <span className="mt-0.5 flex flex-wrap items-baseline gap-2"><b className="text-[1.7rem] font-semibold leading-none tabular-nums">{value}</b>
-                  <span className={`text-[13px] font-medium ${tone === "up" ? "text-[#2a9d6f]" : tone === "down" ? "text-[#d6453d]" : "text-soft"}`}>{tone === "up" ? "▲ " : tone === "down" ? "▼ " : ""}{sub}</span></span></span>
+                <b className="mt-0.5 block text-[1.7rem] font-semibold leading-none tabular-nums">{value}</b>
+                <span className={`mt-1 block text-[13px] font-medium ${tone === "up" ? "text-[#2a9d6f]" : tone === "down" ? "text-[#d6453d]" : "text-soft"}`}>{tone === "up" ? "▲ " : tone === "down" ? "▼ " : ""}{sub}</span></span>
             </li>
           ))}
         </ul>
@@ -141,7 +141,7 @@ export function MemberDashboard({ g, act, rows, period, metric, dates, tent, ter
           <nav aria-label={t.chart.title} className="mb-4 flex flex-wrap gap-2">
             {METRICS.map((k) => <Link key={k} href={q(period, k)} aria-current={metric === k ? "true" : undefined} className={chip(metric === k)}>{t.chart.metrics[k]}</Link>)}
           </nav>
-          <Line pts={pts} unit={t.chart.count} aria={t.chart.metrics[metric]} empty={t.chart.empty} tip={(p) => fill(v.peak, { d: p.label, n: p.value, u: t.chart.count })} />
+          <Line pts={pts} unit={t.chart.count} aria={t.chart.metrics[metric]} empty={t.chart.empty} tip={(p) => fill(v.peak, { d: p.label, n: p.value, u: v.unit })} />
         </section>
 
         <section>
