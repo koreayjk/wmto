@@ -4,6 +4,7 @@ import { getMessages, isLocale, LOCALE_COOKIE } from "@/lib/i18n";
 import { getPortalLocale } from "@/lib/locale";
 import { BottomNav, type NavItem } from "@/components/connect/BottomNav";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -122,7 +123,7 @@ export default async function ConnectLayout({ children }: { children: React.Reac
   const stageName = active?.stage ? m.stageNames[active.stage as keyof typeof m.stageNames] : null;
 
   return (
-    <div className={`connect min-h-svh lg:flex ${r?.demo ? "pt-[3.25rem]" : r?.viewAs ? "pt-9" : ""}`}>
+    <div className={`connect min-h-svh ${r?.demo ? "pt-[3.25rem]" : r?.viewAs ? "pt-9" : ""}`}>
       <ServiceWorker />
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" precedence="default" />
       {r?.demo && (
@@ -140,15 +141,25 @@ export default async function ConnectLayout({ children }: { children: React.Reac
           <form action={exitViewAs}><button className="rounded-full bg-white/15 px-3 py-1 font-medium hover:bg-white/25">나가기</button></form>
         </div>
       )}
+      <div className={active ? "app-shell lg:flex lg:min-h-[calc(100svh-2.5rem)]" : "lg:flex"}>
       {active && (
-        <aside className="relative z-20 hidden w-72 shrink-0 lg:block">
-          <div className={`sticky flex flex-col overflow-y-auto px-5 py-8 ${r?.demo ? "top-[3.25rem] h-[calc(100svh-3.25rem)]" : r?.viewAs ? "top-9 h-[calc(100svh-2.25rem)]" : "top-0 h-svh"}`}>
-            <div className="mb-10 flex items-center gap-2.5 px-4">
+        <aside className="relative z-20 hidden w-64 shrink-0 border-r border-black/[0.06] lg:block">
+          <div className={`sticky flex flex-col overflow-y-auto px-5 py-7 ${r?.demo ? "top-[3.25rem] h-[calc(100svh-3.25rem-1.25rem)]" : r?.viewAs ? "top-9 h-[calc(100svh-2.25rem-1.25rem)]" : "top-5 h-[calc(100svh-2.5rem)]"}`}>
+            <div className="mb-8 flex items-center gap-2.5 px-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/cbc-mark.svg" alt={BRAND} width={52} height={32} className="h-8 w-auto" />
-              <span className="text-xs uppercase tracking-[0.2em] text-clay">Christian Business Connect</span>
+              <img src="/brand/cbc-mark.svg" alt={BRAND} width={52} height={32} className="h-9 w-auto" />
+              <span className="text-[11px] font-semibold uppercase leading-tight tracking-[0.14em] text-ink/70">Christian<br />Business Connect</span>
             </div>
-            <Sidebar groups={groups} />
+            <Sidebar groups={groups} footer={role === "mentor" ? (
+              <>
+                <div className="rounded-3xl bg-[#f6f6f7] p-5 text-center">
+                  <p className="text-[15px] font-semibold">{m.visitors.nav}</p>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">{m.side.inviteText}</p>
+                  <Link href="/connect/visitors" className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-[#d7ebe6] px-4 py-2.5 text-sm font-semibold text-accent-hover hover:bg-[#c9e4dd]">{m.visitors.invite}</Link>
+                </div>
+                <Link href="/connect/more" className="flex items-center gap-3 px-2 text-[15px] font-medium text-ink/55 hover:text-ink">{m.nav.more}</Link>
+              </>
+            ) : undefined} />
           </div>
         </aside>
       )}
@@ -160,7 +171,7 @@ export default async function ConnectLayout({ children }: { children: React.Reac
               <img src="/brand/cbc-mark.svg" alt={BRAND} width={46} height={28} className="h-7 w-auto" />
               <span className="text-xs uppercase tracking-[0.2em] text-clay">Christian Business Connect</span>
             </span>
-            <form action={switchLocale} aria-label="Language" className="pointer-events-auto ml-auto flex gap-1 rounded-full bg-white/80 p-1 text-xs shadow-[0_0_0_1px_rgba(22,24,29,0.08)]">
+            <form action={switchLocale} aria-label="Language" className="pointer-events-auto ml-auto flex gap-1 rounded-full bg-[#f6f6f7] p-1 text-xs shadow-[0_0_0_1px_rgba(22,24,29,0.08)]">
               {([["ko", "한국어"], ["en", "English"]] as const).map(([v, label]) => (
                 <button key={v} name="locale" value={v} aria-pressed={locale === v} className={`rounded-full px-3 py-1.5 font-medium ${locale === v ? "bg-ink text-white" : "text-ink/70 hover:bg-black/[0.05]"}`}>{label}</button>
               ))}
@@ -179,6 +190,7 @@ export default async function ConnectLayout({ children }: { children: React.Reac
           <ContentFrame>{children}</ContentFrame>
           {r?.demo && <DemoGuard message={m.demo.saveToast} />}
         </main>
+      </div>
       </div>
       {active && <BottomNav items={items} />}
     </div>

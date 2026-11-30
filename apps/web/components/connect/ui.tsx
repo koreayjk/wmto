@@ -6,7 +6,7 @@ export function Card({ title, children, className = "", tone }: { title?: string
   return (
     <section className={`cbezel c-rise ${className}`}>
       <div className={`cbezel-in p-6 md:p-7 ${dark ? "dark" : ""}`}>
-        {title && <h2 className={`mb-5 text-[11px] font-medium uppercase tracking-[0.24em] ${dark ? "text-white/60" : "gilt"}`}>{title}</h2>}
+        {title && <h2 className={`mb-4 text-[17px] font-semibold tracking-[-0.01em] ${dark ? "text-white" : "text-ink"}`}>{title}</h2>}
         {children}
       </div>
     </section>
@@ -16,8 +16,7 @@ export function Card({ title, children, className = "", tone }: { title?: string
 export function PageTitle({ children, sub, eyebrow }: { children: ReactNode; sub?: string; eyebrow?: string }) {
   return (
     <header className="mb-8 mt-2">
-      {eyebrow && <p className="gilt mb-3 text-[11px] font-medium uppercase tracking-[0.3em]">{eyebrow}</p>}
-      <h1 className="display text-[2rem] leading-[1.15] md:text-[2.4rem]">{children}</h1>
+      <h1 className="display text-[1.8rem] font-bold leading-[1.2] md:text-[2.1rem]" data-eyebrow={eyebrow}>{children}</h1>
       {sub && <p className="mt-3 text-soft">{sub}</p>}
     </header>
   );

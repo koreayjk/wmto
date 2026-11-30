@@ -45,6 +45,15 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
     metricDates = ((md.data ?? []) as Record<string, string | null>[]).map((r) => (r.created_at ?? r.held_at ?? r.attended_at) as string).filter(Boolean);
     dashHead = (hd.data ?? null) as DashHead | null;
   }
+  let feed: { id: string; kind: "notice" | "recap"; title: string; body: string; created_at: string; author: string | null }[] = [];
+  if (cbc) {
+    const { data: tl } = await supabase.rpc("my_tents");
+    const first = ((tl ?? []) as { id: string }[])[0];
+    if (first) {
+      const { data: ov } = await supabase.rpc("tent_overview", { p_chapter: first.id });
+      feed = (((ov as { posts?: typeof feed } | null)?.posts) ?? []).slice(0, 3);
+    }
+  }
   const first90 = (f90 ?? null) as { day: number; days_left: number; buddy_id: string | null; buddy_name: string | null; steps: { key: string; done: boolean; actual: number; target: number }[] } | null;
 
   const { data: ev } = await supabase
@@ -300,12 +309,13 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-4">
-      <PageTitle eyebrow="Home" sub={cbc ? m.board.sub : undefined}>{me.name}{m.greeting}</PageTitle>
+      {!cbc && <PageTitle eyebrow="Home">{me.name}{m.greeting}</PageTitle>}
       {cbc && (
         <MemberDashboard g={(gData ?? null) as GrowthData | null} act={act} rows={rows} period={period} metric={metric} dates={metricDates}
           tent={dashHead?.chapter ?? null} termEnd={dashHead?.term_end ?? null} events={upcoming}
           profile={([["photo", !!me.photo_url], ["phone", !!me.phone], ["business_name", !empty((me.profile as Record<string, unknown> | null)?.business_name)], ["industry", !empty((me.profile as Record<string, unknown> | null)?.industry)], ["intro", !empty((me.profile as Record<string, unknown> | null)?.intro)], ["keywords", !empty((me.profile as Record<string, unknown> | null)?.keywords)], ["years", !empty((me.profile as Record<string, unknown> | null)?.years_in_business)], ["website", !empty((me.profile as Record<string, unknown> | null)?.website)], ["church", !empty((me.profile as Record<string, unknown> | null)?.church)], ["faith", !empty((me.profile as Record<string, unknown> | null)?.faith_story)]] as [string, boolean][])}
-          t={m.board} m={m} locale={locale} />
+          t={m.board} m={m} locale={locale} name={me.name} photo={me.photo_url ?? null}
+          industry={String((me.profile as Record<string, unknown> | null)?.business_name ?? (me.profile as Record<string, unknown> | null)?.industry ?? "") || null} feed={feed} />
       )}
       {demo && <DemoPersona me={me} db={supabase} locale={locale} />}
       {demo && me.role && (

@@ -16,8 +16,7 @@ export function ContentFrame({ children }: { children: React.ReactNode }) {
   const scene = SCENES[path];
   return (
     <>
-      {scene && <div aria-hidden className="scene-room" style={{ backgroundImage: `url(/scenes/${scene}.jpg)` }} />}
-      <div className={`relative z-10 mx-auto max-w-xl lg:max-w-[100rem] ${home ? "" : "connect-wide"} ${scene ? "tent-theme" : ""}`}>{children}</div>
+      <div className={`relative z-10 mx-auto max-w-xl lg:max-w-[100rem] ${home ? "" : "connect-wide"}`} data-scene={scene}>{children}</div>
     </>
   );
 }
