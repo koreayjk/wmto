@@ -332,6 +332,7 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
           </ol>
         </Card>
       )}
+      {!cbc && (
       <Card title={t.title} tone="dark">
         <p className="display max-w-xl text-[1.5rem] leading-snug md:text-[1.9rem]">{today.text}</p>
         {today.href && (
@@ -341,6 +342,7 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
           </Link>
         )}
       </Card>
+      )}
 
       {first90 && (
         <Card title={m.first90.title}>
@@ -409,6 +411,7 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
         </div>
       )}
 
+      {!cbc && (
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="space-y-4">{body}</div>
         <div className="space-y-4">
@@ -438,6 +441,7 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
           </Card>
         </div>
       </div>
+      )}
     </div>
   );
 }

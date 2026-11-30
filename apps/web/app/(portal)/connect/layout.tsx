@@ -145,17 +145,17 @@ export default async function ConnectLayout({ children }: { children: React.Reac
       {active && (
         <aside className="relative z-20 hidden w-64 shrink-0 border-r border-black/[0.06] lg:block">
           <div className={`sticky flex flex-col overflow-y-auto px-5 py-7 ${r?.demo ? "top-[3.25rem] h-[calc(100svh-3.25rem-1.25rem)]" : r?.viewAs ? "top-9 h-[calc(100svh-2.25rem-1.25rem)]" : "top-5 h-[calc(100svh-2.5rem)]"}`}>
-            <div className="mb-8 flex items-center gap-2.5 px-2">
+            <div className="mb-5 flex items-center gap-2.5 px-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/cbc-mark.svg" alt={BRAND} width={52} height={32} className="h-9 w-auto" />
               <span className="text-[11px] font-semibold uppercase leading-tight tracking-[0.14em] text-ink/70">Christian<br />Business Connect</span>
             </div>
             <Sidebar groups={groups} footer={role === "mentor" ? (
               <>
-                <div className="rounded-3xl bg-[#f6f6f7] p-5 text-center">
+                <div className="rounded-3xl bg-[#f6f6f7] p-4 text-center">
                   <p className="text-[15px] font-semibold">{m.visitors.nav}</p>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-ink/60">{m.side.inviteText}</p>
-                  <Link href="/connect/visitors" className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-[#d7ebe6] px-4 py-2.5 text-sm font-semibold text-accent-hover hover:bg-[#c9e4dd]">{m.visitors.invite}</Link>
+                  <Link href="/connect/visitors" className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-[#d7ebe6] px-4 py-2 text-sm font-semibold text-accent-hover hover:bg-[#c9e4dd]">{m.visitors.invite}</Link>
                 </div>
                 <Link href="/connect/more" className="flex items-center gap-3 px-2 text-[15px] font-medium text-ink/55 hover:text-ink">{m.nav.more}</Link>
               </>
