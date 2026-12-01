@@ -5,7 +5,8 @@ import { getPortalLocale } from "@/lib/locale";
 import { currentMonthKst, fmtDate, fmtDateTime, fmtMonth } from "@/lib/format";
 import { mentorStages, partnerStages } from "@/lib/stages";
 import { Card, PageTitle, StageBar } from "@/components/connect/ui";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, ChartLineUp, ChatsCircle, Envelope, HandCoins, Notebook, UsersThree } from "@phosphor-icons/react/dist/ssr";
+import { RoleHome, type RoleStat } from "@/components/connect/RoleHome";
 import { DemoPersona } from "@/components/connect/DemoPersona";
 import { ActivityChart } from "@/components/connect/ActivityChart";
 import { MemberDashboard, METRICS, type Metric } from "@/components/connect/MemberDashboard";
@@ -131,7 +132,6 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
             <p className="text-soft">{m.noMentor}</p>
           )}
         </Card>
-        {nextCard}
       </>
     );
   } else if (cbc) {
@@ -306,6 +306,102 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
       : me.role === "mentor"
         ? [{ href: "/connect/mentoring", label: d.sc.mentoring }, { href: "/connect/referrals", label: d.sc.referral }, { href: "/connect/growth", label: d.sc.growth }]
         : [{ href: "/connect/giving", label: m.sponsor.navGiving }, { href: "/connect/news", label: m.sponsor.navNews }, { href: "/connect/fund", label: m.sponsor.navFund }];
+
+  if (!cbc) {
+    const stat3: RoleStat[] = me.role === "sponsor"
+      ? sponsorStats.map(([label, value], i) => ({ icon: ([HandCoins, ChartLineUp, UsersThree] as const)[i % 3], label, value }))
+      : cats.slice(0, 3).map((c, i) => ({ icon: ([ChatsCircle, Notebook, Envelope] as const)[i % 3], label: g.labels[c], value: String(thisMonth?.counts[c] ?? 0) }));
+    const prof = (me.profile ?? {}) as Record<string, unknown>;
+    const sub = me.role === "partner" ? String(prof.mission_field ?? "") || null : me.role === "sponsor" ? String(prof.church_name ?? "") || null : String(prof.business_name ?? prof.industry ?? "") || null;
+    const stageLabel = me.stage ? m.stageNames[me.stage as keyof typeof m.stageNames] ?? null : null;
+    return (
+      <div className="space-y-8">
+        <RoleHome name={me.name} photo={me.photo_url ?? null} sub={sub} hello={m.board.v2.hello} greeting={m.greeting} locale={locale} stats={stat3}
+          today={today} todayTitle={t.title} shortcuts={shortcuts} shortcutsTitle={d.shortcuts} badge={stageLabel} profileLabel={m.board.v2.profile}
+          aside={<>{nextCard}
+            {missing.length > 0 && (
+            <Card title={d.profileTitle}>
+              <p className="text-sm text-soft">{d.profileHint}</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {missing.map((k) => (
+                  <li key={k} className="rounded-full bg-tint px-3 py-1 text-sm text-accent">{d.profileFields[k as keyof typeof d.profileFields]}</li>
+                ))}
+              </ul>
+              <Link href="/connect/profile" className="mt-4 inline-block text-sm font-medium text-clay underline">{d.profileCta}</Link>
+            </Card>
+          )}
+          </>}>
+      {first90 && (
+        <Card title={m.first90.title}>
+          <p className="text-sm text-soft">{m.first90.sub}</p>
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm"><b className="font-medium">{m.first90.day.replace("{n}", String(first90.day))}</b><span className="text-soft">{m.first90.left.replace("{n}", String(first90.days_left))}</span>
+            <span className="text-soft">{m.first90.buddy}: {first90.buddy_name ?? m.first90.noBuddy}</span></p>
+          <ul className="mt-5 divide-y divide-black/[0.06]">
+            {first90.steps.map((s) => (
+              <li key={s.key} className="flex items-center justify-between gap-4 py-3">
+                <span className="flex items-center gap-3 text-sm"><span aria-hidden className={`grid h-5 w-5 place-items-center rounded-full text-[11px] ${s.done ? "bg-accent text-white" : "ring-1 ring-inset ring-black/20 text-transparent"}`}>✓</span>
+                  <span className={s.done ? "text-soft line-through" : ""}>{m.first90.steps[s.key as keyof typeof m.first90.steps]}</span></span>
+                {s.done ? <span className="text-xs text-accent">{m.first90.done}</span> : <Link href={m.first90.go[s.key as keyof typeof m.first90.go]} className="text-xs underline">{m.first90.progress.replace("{a}", String(s.actual)).replace("{b}", String(s.target))}</Link>}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      {act && !cbc && (
+        <Card title={m.activity.title}>
+          <p className="mb-4 text-sm text-soft">{m.activity.sub}</p>
+          <p className="mb-6 flex gap-2 text-sm">
+            {([90, 365, 0] as const).map((d2) => <Link key={d2} href={`/connect?p=${d2}`} className={`rounded-full px-3.5 py-1.5 ring-1 ring-inset ${period === d2 ? "bg-accent text-white ring-accent" : "ring-ink/15"}`}>{m.activity.period[d2]}</Link>)}
+          </p>
+          <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+            {([["referrals_given", "/connect/referrals"], ["referrals_received", "/connect/referrals"], ["referrals_won", "/connect/referrals"], ["one_to_one", "/connect/one-to-one"], ["visitors", "/connect/visitors"], ["learning", "/connect/academy"], ["gratitude_sent", "/connect/referrals"], ["gratitude_received", "/connect/referrals"], ["attendance", "/connect/events"]] as const).map(([k, href]) => (
+              <li key={k}>
+                <p className="text-[13px] text-soft">{m.activity.tiles[k]}</p>
+                <p className="mt-1 text-[2rem] font-light leading-none tabular-nums">{act[k] ?? 0}</p>
+                <Link href={href} className="mt-2 inline-block text-xs text-accent underline">{m.activity.go[k]}</Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      {showActivity && thisMonth && !cbc && (
+        <div className="grid gap-4 lg:grid-cols-5">
+          <Card title={d.chartTitle} className="lg:col-span-3">
+            <ActivityChart rows={rows} locale={locale} unit={d.chartUnit} aria={d.chartAria} />
+            <p className="mt-4 text-xs text-soft">{d.chartNote}</p>
+          </Card>
+          <div className="grid grid-cols-2 gap-4 lg:col-span-2">
+            {cats.map((c) => (
+              <Link key={c} href={statHref[c]} className="cbezel c-rise block">
+                <div className="cbezel-in flex h-full min-h-32 flex-col justify-between p-5">
+                  <p className="text-[13px] text-soft">{g.labels[c]}</p>
+                  <p className="serif text-[2.6rem] font-light leading-none tabular-nums">{thisMonth.counts[c]}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+          <div className="space-y-4">{body}</div>
+        </RoleHome>
+      {demo && <DemoPersona me={me} db={supabase} locale={locale} />}
+      {demo && me.role && (
+        <Card title={m.demo.tourTitle}>
+          <ol className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+            {(cbc ? m.demo.tourCbc : m.demo.tour[me.role]).map((s, i) => (
+              <li key={s.href}>
+                <Link href={s.href} className="flex gap-4 border-t border-black/[0.07] py-4 transition-colors duration-500 hover:bg-black/[0.02]">
+                  <span className="serif gilt text-xl font-light tabular-nums">{i + 1}</span>
+                  <span><b className="block font-display">{s.name}</b><span className="text-sm text-soft">{s.text}</span></span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
