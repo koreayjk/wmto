@@ -66,6 +66,8 @@ export async function proxy(request: NextRequest) {
     internal = `/cbc/${isEn ? "en" : "ko"}/join`;
   } else if (pathname === "/privacy" || pathname === "/en/privacy") {
     internal = `/cbc/${isEn ? "en" : "ko"}/privacy`;
+  } else if (pathname === "/terms" || pathname === "/en/terms") {
+    internal = `/cbc/${isEn ? "en" : "ko"}/terms`;
   } else {
     internal = isEn ? pathname : `/ko${pathname}`;
   }

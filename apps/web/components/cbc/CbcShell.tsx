@@ -24,6 +24,7 @@ export function CbcShell({ locale, switchHref, children }: { locale: CbcLocale; 
           <span>{c.footer.note}</span>
           <span className="flex gap-5">
             <Link href={en ? "/en/privacy" : "/privacy"} className="inline-flex min-h-[44px] items-center hover:text-ink">{c.footer.privacy}</Link>
+            <Link href={en ? "/en/terms" : "/terms"} className="inline-flex min-h-[44px] items-center hover:text-ink">{c.footer.terms}</Link>
             <Link href={en ? "/en/join?type=contact" : "/join?type=contact"} className="inline-flex min-h-[44px] items-center hover:text-ink">{c.footer.contact}</Link>
           </span>
         </div>

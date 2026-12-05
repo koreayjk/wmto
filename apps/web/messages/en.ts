@@ -69,6 +69,25 @@ export const en: Messages = {
     home: "Back to home",
     contact: "Contact us",
   },
+  terms: {
+    title: "Terms of Use",
+    draft: "This is a draft.",
+    draftNote: "Replace it with the final text after the operating body and legal counsel confirm it.",
+    items: [
+      "Purpose: these terms set the basics for CBC (Christian Business Connect) meetings and use of the member app.",
+      "Members: you become a member after an inquiry and the team's confirmation. As a rule each tent has one member per industry; if the spot is taken you may join the waiting list.",
+      "Referrals and payment: members do not pay or receive anything for referrals. Responsibility for any deal made through a referral rests with the parties to it; CBC does not guarantee that a deal happens or its outcome.",
+      "Use of information: other members' contact details and client information are used only for referrals within the group, and are never shared outside without consent or used as a sales list.",
+      "Posts and files: you keep the rights to what you upload (posts, photos, presentation files); it is used to run the group within what members can see. Do not upload anything that infringes others' rights.",
+      "Fees: where there is a fee, pay it by the amount, period and account explained when you join; refund and waiver terms follow that notice. The team confirms payments.",
+      "Growth index: the score is a reference for reflecting on activity; membership is never decided by the score alone.",
+      "Restrictions: if conduct goes against the purpose of the group or harms other members, the team may, after notice, restrict use or end membership. Members may leave at any time.",
+      "Disclaimer: we work to keep the service stable, but it may be paused for maintenance or outages.",
+      "Changes: we will announce changes to these terms in the app and on this page in advance.",
+      "Questions: please reach us through the Apply or Contact page.",
+    ],
+  },
+
   privacy: {
     title: "Privacy Policy",
     draft: "This is a draft.",

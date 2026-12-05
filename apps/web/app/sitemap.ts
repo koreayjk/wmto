@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { localizeHref } from "@/lib/i18n";
 
-const cbcPaths = ["/join", "/privacy"]; // CBC 공개 페이지(영어는 /en 접두)
+const cbcPaths = ["/join", "/privacy", "/terms"]; // CBC 공개 페이지(영어는 /en 접두)
 const paths = ["/", "/about", "/mentor", "/partner", "/sponsor", "/camp", "/fund", "/stories", "/events", "/apply"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
