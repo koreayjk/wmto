@@ -386,7 +386,6 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
       )}
           <div className="space-y-4">{body}</div>
         </RoleHome>
-      {cbc && !cbcOnly && <div className="space-y-4">{body}</div>}
       {demo && <DemoPersona me={me} db={supabase} locale={locale} />}
       {demo && me.role && (
         <Card title={m.demo.tourTitle}>
@@ -416,6 +415,7 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
           t={m.board} m={m} locale={locale} name={me.name} photo={me.photo_url ?? null}
           industry={String((me.profile as Record<string, unknown> | null)?.business_name ?? (me.profile as Record<string, unknown> | null)?.industry ?? "") || null} feed={feed} />
       )}
+      {cbc && !cbcOnly && <div className="space-y-4">{body}</div>}
       {demo && <DemoPersona me={me} db={supabase} locale={locale} />}
       {demo && me.role && (
         <Card title={m.demo.tourTitle}>
