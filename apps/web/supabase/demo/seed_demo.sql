@@ -527,6 +527,8 @@ begin
 
   -- 1) 선교 권한 없음(사업가 전용 화면) · 선교 성격의 데모 일정 삭제 · 텐트 공지를 사업가 내용으로
   update members set mission_status = 'none' where role = 'mentor' and email like '%@demo.wmto.invalid';
+  -- 선교 승인 사업가 보기용 1명(체험 상단 바의 전환 버튼): 한하린
+  update members set mission_status = 'approved' where email = 'demo.mentor061@demo.wmto.invalid';
   delete from events where title like '[데모]%' and (title like '%선교사 기도 모임%' or title like '%훈련 캠프%');
   update tent_posts set body = case title
     when '새로 오신 분들을 환영합니다' then '이번 달에 새 사업가 두 분이 텐트에 함께하게 되었습니다. 인사하고 서로의 일을 들어 주세요.'

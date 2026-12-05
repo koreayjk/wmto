@@ -1183,6 +1183,7 @@ export const ko = {
       },
     },
     demo: {
+      asCbc: "CBC 사업가로 보기", asMission: "선교 승인 사업가로 보기",
       title: "CBC 회원 앱 체험하기",
       sub: "크리스천 사업가 회원의 화면을 가상 데이터로 둘러보세요.",
       points: [

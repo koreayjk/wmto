@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { VIEW_AS_COOKIE } from "@/lib/viewas";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { demoModes, pickDemoMember, type DemoMode } from "@/lib/demo";
 import { BRAND, BRAND_FULL } from "@/lib/brand";
 import { Sidebar, type SideGroup } from "@/components/connect/Sidebar";
@@ -54,6 +54,23 @@ async function switchDemoMode(fd: FormData) {
   const { data: dv } = await supabase.from("demo_viewers").select("user_id").eq("user_id", auth.user.id).maybeSingle();
   if (!dv) return;
   const id = await pickDemoMember(mode);
+  if (!id) return;
+  (await cookies()).set(VIEW_AS_COOKIE, id, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
+  redirect("/connect");
+}
+
+/** 체험: CBC 사업가 ↔ 선교 승인 사업가 보기 전환 */
+async function switchDemoPersona(fd: FormData) {
+  "use server";
+  const to = String(fd.get("to") ?? "");
+  const supabase = await createSupabaseServerClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return;
+  const { data: dv } = await supabase.from("demo_viewers").select("user_id").eq("user_id", auth.user.id).maybeSingle();
+  if (!dv) return;
+  const id = to === "mission"
+    ? (await createSupabaseAdminClient().from("members").select("id").eq("email", "demo.mentor061@demo.wmto.invalid").eq("mission_status", "approved").maybeSingle()).data?.id as string | undefined
+    : await pickDemoMember("mentor");
   if (!id) return;
   (await cookies()).set(VIEW_AS_COOKIE, id, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
   redirect("/connect");
@@ -129,6 +146,12 @@ export default async function ConnectLayout({ children }: { children: React.Reac
       {r?.demo && (
         <div className="fixed inset-x-0 top-0 z-50 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 bg-ink px-4 py-1.5 text-[13px] text-white">
           <span className="hidden sm:inline">{m.demo.bar}</span>
+          {active?.role === "mentor" && (
+            <form action={switchDemoPersona}>
+              <input type="hidden" name="to" value={hasMission(active) ? "cbc" : "mission"} />
+              <button className="rounded-full bg-white/15 px-3 py-1 text-white hover:bg-white/25">{hasMission(active) ? m.demo.asCbc : m.demo.asMission}</button>
+            </form>
+          )}
           <form action={exitDemo}><button className="rounded-full px-3 py-1 text-white/70 hover:text-white">{m.demo.exit}</button></form>
         </div>
       )}

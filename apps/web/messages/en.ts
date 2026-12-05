@@ -1172,6 +1172,7 @@ export const en: Messages = {
       },
     },
     demo: {
+      asCbc: "View as CBC member", asMission: "View as mission-approved member",
       title: "Try the CBC member app",
       sub: "Look around the screens of a Christian business owner member with sample data.",
       points: [
