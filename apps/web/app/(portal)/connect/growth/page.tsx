@@ -61,18 +61,23 @@ export default async function Growth() {
     <div className="space-y-4">
       <PageTitle eyebrow="Growth">{g.title}</PageTitle>
       {growth.data && <GrowthIndex data={growth.data as GrowthData} t={g.index} />}
-      {billing && billing.invoices.length > 0 && (
+      {billing && (
         <Card title={bm.title}>
           <p className={`text-sm ${billing.open > 0 ? "font-medium" : "text-soft"}`}>{billing.open > 0 ? bm.open : bm.none}</p>
           {billing.open > 0 && billing.account && <p className="mt-3 rounded-xl bg-tint px-4 py-3 text-sm"><b className="font-medium">{bm.account}</b> · {billing.account}{billing.note ? <span className="mt-1 block text-soft">{bm.note}: {billing.note}</span> : null}</p>}
-          <ul className="mt-4 divide-y divide-black/[0.06] text-sm">
+          {billing.invoices.length > 0 && <ul className="mt-4 divide-y divide-black/[0.06] text-sm">
             {billing.invoices.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                 <span>{bm.kind[i.kind]} · {i.amount.toLocaleString("ko-KR")}{bm.won}{i.status === "issued" && i.due_on ? <span className="ml-2 text-xs text-soft">{bm.due} {fmtDate(i.due_on, locale)}</span> : null}</span>
                 <span className={`text-xs font-semibold ${i.status === "paid" ? "text-accent" : i.status === "issued" ? "gilt" : "text-soft"}`}>{bm.status[i.status]}</span>
               </li>
             ))}
-          </ul>
+          </ul>}
+          <div className="mt-4 rounded-xl bg-tint px-4 py-3 text-sm">
+            <p className="font-medium">{bm.guideTitle}</p>
+            <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-soft">{bm.guide.map((x: string) => <li key={x}>{x}</li>)}</ol>
+            <p className="mt-2 text-xs text-soft">{bm.guideNote}</p>
+          </div>
           <p className="mt-3 text-xs text-soft">{bm.hint}</p>
         </Card>
       )}

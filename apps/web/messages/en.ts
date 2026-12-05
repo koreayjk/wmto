@@ -973,6 +973,7 @@ export const en: Messages = {
       kind: { joining: "Joining fee", renewal: "Renewal fee", other: "Fee" },
       status: { issued: "Awaiting payment", paid: "Payment confirmed", waived: "Waived", void: "Cancelled" },
       hint: "The team confirms once you pay. Payment is handled separately from the renewal review.", won: "KRW",
+      guideTitle: "How fees work", guide: ["When the team sends a fee notice, it appears here as 'Awaiting payment'.", "Pay to the account shown, using your own name as the sender.", "Once the team confirms, it changes to 'Payment confirmed'. This usually takes 1–2 business days."], guideNote: "Amount, period and refund terms follow what you were told when joining. Ask your tent leader or the team if unsure.",
     },
     visitors: {
       nav: "Invite guests", title: "Invite guests", sub: "Invite people who would be a good fit to your chapter gathering. When a guest actually attends, your chapter leader confirms it and it counts toward your growth index.",
