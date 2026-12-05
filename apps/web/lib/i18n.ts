@@ -12,7 +12,8 @@ export const isLocale = (v: unknown): v is Locale => v === "ko" || v === "en";
 const catalogs: Record<Locale, Messages> = { ko: keepKoDeep(ko), en };
 
 export function getMessages(locale: Locale = defaultLocale): Messages {
-  return catalogs[locale];
+  // 잘못된 주소(/foo 등)에서 페이지가 레이아웃의 notFound보다 먼저 실행돼도 오류가 나지 않게 기본 언어로 대체
+  return catalogs[locale] ?? catalogs[defaultLocale];
 }
 
 // 회원 앱·관리자·인증 경로는 주소에 언어를 붙이지 않고 쿠키로 정합니다.
