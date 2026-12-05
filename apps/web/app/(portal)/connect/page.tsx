@@ -22,7 +22,9 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
   const { me, supabase, demo } = await requireMe();
   const m = getMessages(locale).connect;
   // CBC 사업가(선교 권한 없음)에게는 선교사·멘토링·후원 내용을 보이지 않습니다.
-  const cbc = me.role === "mentor" && !hasMission(me);
+  // 사업가는 선교 승인 여부와 관계없이 CBC 대시보드를 봅니다. 선교 승인을 받으면 그 아래에 선교 카드가 더해집니다.
+  const cbc = me.role === "mentor";
+  const cbcOnly = cbc && !hasMission(me);
   const { p: periodRaw, m: metricRaw } = await searchParams;
   const metric: Metric = (METRICS as readonly string[]).includes(metricRaw ?? "") ? (metricRaw as Metric) : "referrals_given";
   const period = periodRaw === "365" ? 365 : periodRaw === "0" ? 0 : 90;
@@ -134,7 +136,7 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
         </Card>
       </>
     );
-  } else if (cbc) {
+  } else if (cbcOnly) {
     today = eventSoon ? { text: t.event, cta: t.eventCta, href: "/connect/events" } : { text: t.thanksCbc, cta: t.thanksCbcCta, href: "/connect/referrals" };
     body = <>{nextCard}</>;
   } else if (me.role === "mentor") {
@@ -288,7 +290,7 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
   // 프로필에서 아직 비어 있는 항목
   const p = (me.profile ?? {}) as Record<string, unknown>;
   const wanted: Record<string, string[]> = {
-    mentor: cbc ? ["business_name", "industry"] : ["business_name", "industry", "contribution_types"],
+    mentor: cbcOnly ? ["business_name", "industry"] : ["business_name", "industry", "contribution_types"],
     partner: ["mission_field", "sending_org", "business_idea"],
     sponsor: ["sponsor_type", "church_name"],
   };
@@ -384,6 +386,7 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
       )}
           <div className="space-y-4">{body}</div>
         </RoleHome>
+      {cbc && !cbcOnly && <div className="space-y-4">{body}</div>}
       {demo && <DemoPersona me={me} db={supabase} locale={locale} />}
       {demo && me.role && (
         <Card title={m.demo.tourTitle}>
