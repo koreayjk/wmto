@@ -49,7 +49,8 @@ const input = (name: string, props: React.InputHTMLAttributes<HTMLInputElement> 
 );
 
 export function ApplyForm({ type, categories = [], backHref, variant }: { variant?: "cbc"; type: ApplicationType; categories?: { group: string; items: { id: number; label: string }[] }[]; backHref?: string }) {
-  const m = getMessages(localeFromPathname(usePathname())).apply;
+  const pathname = usePathname();
+  const m = getMessages(localeFromPathname(pathname)).apply;
   const [state, action, pending] = useActionState(submitApplication, initial);
   const errRef = useRef<HTMLDivElement>(null);
   // 제출 실패 시 오류 요약으로 포커스를 옮겨 키보드·화면낭독 사용자도 바로 알 수 있게 함
@@ -172,6 +173,10 @@ export function ApplyForm({ type, categories = [], backHref, variant }: { varian
             <span className="mt-1 block text-sm text-soft">{m.consentHelp}</span>
           </span>
         </label>
+        {variant === "cbc" && (() => { const en = localeFromPathname(pathname) === "en"; return (
+          <p className="mt-3 pl-8 text-sm text-soft">
+            <Link href={en ? "/en/privacy" : "/privacy"} target="_blank" className="underline">{en ? "Privacy policy" : "개인정보처리방침"}</Link> · <Link href={en ? "/en/terms" : "/terms"} target="_blank" className="underline">{en ? "Terms" : "이용약관"}</Link>
+          </p>); })()}
       </div>
 
 
