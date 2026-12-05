@@ -79,10 +79,10 @@ export function MemberCardTrigger({ id, load, openDeck, labels, locale, classNam
                   </>
                 )}
                 {data.contact_shared
-                  ? (data.phone || data.email) && (
+                  ? (data.phone || (data.email && !data.email.endsWith("@demo.wmto.invalid"))) && (
                     <>
                       {data.phone && <Row k={labels.mobile}><a className="text-accent underline" href={`tel:${data.phone.replace(/[^0-9+]/g, "")}`}>{data.phone}</a></Row>}
-                      {data.email && <Row k={labels.email}><a className="break-all text-accent underline" href={`mailto:${data.email}`}>{data.email}</a></Row>}
+                      {data.email && !data.email.endsWith("@demo.wmto.invalid") && <Row k={labels.email}><a className="break-all text-accent underline" href={`mailto:${data.email}`}>{data.email}</a></Row>}
                     </>
                   )
                   : <Row k={labels.contact}><span className="text-sm text-soft">{labels.hidden}</span></Row>}
