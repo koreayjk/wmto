@@ -24,8 +24,8 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** 줌 회의를 만들고 참가 링크와 번호를 돌려줍니다. */
-export async function createZoomMeeting(o: { topic: string; startAt: string; minutes: number }): Promise<{ id: string; joinUrl: string }> {
-  const m = await api<{ id: number; join_url: string }>("/users/me/meetings", {
+export async function createZoomMeeting(o: { topic: string; startAt: string; minutes: number; hostEmail?: string | null }): Promise<{ id: string; joinUrl: string }> {
+  const m = await api<{ id: number; join_url: string }>(`/users/${o.hostEmail ? encodeURIComponent(o.hostEmail) : "me"}/meetings`, {
     method: "POST",
     body: JSON.stringify({ topic: o.topic, type: 2, start_time: o.startAt, duration: Math.max(15, Math.min(480, o.minutes)), timezone: "Asia/Seoul",
       settings: { join_before_host: true, waiting_room: false, mute_upon_entry: true, approval_type: 2 } }),

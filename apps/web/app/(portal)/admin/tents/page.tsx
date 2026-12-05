@@ -11,6 +11,15 @@ async function addTent(fd: FormData) {
   revalidatePath("/admin/tents");
 }
 
+async function setZoomHost(fd: FormData) {
+  "use server";
+  const { supabase } = await requireAdmin();
+  const email = String(fd.get("email") ?? "").trim().toLowerCase().slice(0, 200);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+  await supabase.from("chapters").update({ zoom_host_email: email || null }).eq("id", String(fd.get("tent")));
+  revalidatePath("/admin/tents");
+}
+
 async function autoAssign() {
   "use server";
   const { supabase } = await requireAdmin();
@@ -61,7 +70,7 @@ async function removeLeader(fd: FormData) {
 export default async function AdminTents() {
   const { supabase } = await requireAdmin();
   const [{ data: tents }, { data: people }, { data: leaders }, { data: regionRows }, { data: waiting }] = await Promise.all([
-    supabase.from("chapters").select("id,name,region").order("name"),
+    supabase.from("chapters").select("id,name,region,zoom_host_email").order("name"),
     supabase.from("members").select("id,name,role,chapter_id").eq("status", "active").in("role", ["mentor", "sponsor", "partner"]).order("name").limit(500),
     supabase.from("chapter_leaders").select("chapter_id,member_id,role_key"),
     supabase.from("chapters").select("region_key,base").not("region_key", "is", null),
@@ -108,6 +117,12 @@ export default async function AdminTents() {
             <li key={t.id} className="py-4">
               <p className="font-display text-lg font-semibold">{t.name} <span className="text-sm font-normal text-soft">{t.region ?? ""} · 구성원 {own.length}명</span></p>
               <p className="mt-1 text-sm text-soft">{own.map((p) => p.name).join(", ") || "아직 없음"}</p>
+              <form action={setZoomHost} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                <input type="hidden" name="tent" value={t.id} />
+                <label className="text-soft">줌 호스트 이메일</label>
+                <input name="email" type="email" defaultValue={(t as { zoom_host_email?: string | null }).zoom_host_email ?? ""} placeholder="비우면 연동 계정 소유자" className="field !w-64 !py-1.5" />
+                <button className="text-soft underline">저장</button>
+              </form>
               {leaderRows.filter((l) => l.chapter_id === t.id).map((l) => (
                 <form key={l.member_id} action={removeLeader} className="mt-1 flex items-center gap-2 text-sm">
                   <input type="hidden" name="tent" value={t.id} /><input type="hidden" name="member" value={l.member_id} />

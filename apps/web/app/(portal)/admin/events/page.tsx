@@ -21,7 +21,9 @@ async function addEvent(fd: FormData) {
   if (!meetingUrl && fd.get("zoom_auto") === "on" && fd.get("meeting_provider") !== "bbb" && zoomConfigured()) {
     try {
       const mins = end ? Math.round((new Date(`${end}:00+09:00`).getTime() - new Date(startIso).getTime()) / 60000) : 60;
-      const z = await createZoomMeeting({ topic: title, startAt: startIso, minutes: mins > 0 ? mins : 60 });
+      const cid = String(fd.get("chapter_id") ?? "");
+      const { data: ch } = cid ? await supabase.from("chapters").select("zoom_host_email").eq("id", cid).maybeSingle() : { data: null };
+      const z = await createZoomMeeting({ topic: title, startAt: startIso, minutes: mins > 0 ? mins : 60, hostEmail: ch?.zoom_host_email });
       meetingUrl = z.joinUrl; zoomId = z.id;
     } catch { /* 줌 생성에 실패해도 일정은 등록하고, 링크는 나중에 직접 넣을 수 있습니다 */ }
   }
