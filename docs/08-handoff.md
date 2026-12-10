@@ -106,3 +106,4 @@ Next.js 16 App Router(`proxy.ts`), React 19, Tailwind v4, `@supabase/ssr`, zod, 
 
 - **줌 연동(0043·0044)**: 텐트별 호스트 이메일(`chapters.zoom_host_email`, /admin/tents)로 그 호스트 이름의 회의를 만듦. `lib/zoom.ts`(Server-to-Server OAuth). 관리자 일정 등록에서 링크를 비우고 "줌 회의 자동 생성"을 고르면 회의를 만들고, 끝난 뒤 "줌 출석 가져오기"로 참가자(이메일 우선, 이름 보조)를 출석에 반영. Vercel 환경변수 ZOOM_ACCOUNT_ID·ZOOM_CLIENT_ID·ZOOM_CLIENT_SECRET 필요(없으면 버튼 비활성).
 - **운영 설정(2026-12-05)**: Vercel production에 `CRON_SECRET` 등록 완료(주간 점수 확정·메일 크론 인증). 잘못된 locale 주소 런타임 오류는 `getMessages` 기본 언어 대체로 해결. 회비 안내는 `/connect/growth` 회비 카드·랜딩 FAQ에 있고, 금액·계좌·환불 기준은 `/admin/billing`에서 입력(미정).
+- **직접 가입(0045)**: `/connect/login`(이메일+비밀번호·구글·애플·메일 링크), `/connect/signup`, `/connect/forgot`, `/connect/reset`. 가입 계정은 `link_my_member()`가 같은 이메일(인증 완료)의 신청자/회원 행에 연결하고, 승인 전에는 "가입 완료·승인 대기" 화면. 구글·애플 버튼은 Supabase에서 제공자를 켠 뒤 환경변수 `AUTH_PROVIDERS=google,apple`을 넣어야 나타남. Supabase 설정: Email 제공자(비밀번호·이메일 확인 켜기), Site URL, Redirect URLs에 `/auth/confirm`.

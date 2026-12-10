@@ -3,50 +3,70 @@ import { redirect } from "next/navigation";
 import { getMessages, localizeHref } from "@/lib/i18n";
 import { getPortalLocale } from "@/lib/locale";
 import { demoEnabled } from "@/lib/demo";
-import { createSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { getMe } from "@/lib/me";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { AuthCard, AuthLink, SocialButtons } from "@/components/connect/AuthParts";
+import { passwordLogin, sendMagicLink, signOutAction } from "./actions";
 
-async function sendLink(fd: FormData) {
-  "use server";
-  const email = String(fd.get("email") ?? "").trim().toLowerCase();
-  if (!/^\S+@\S+\.\S+$/.test(email) || !isSupabaseConfigured()) redirect("/connect/login?error=email");
-  const supabase = await createSupabaseServerClient();
-  // 승인된(가입된) 이메일만 가능. 새 계정은 만들지 않습니다.
-  await supabase.auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: false, emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/confirm?next=/connect` },
-  });
-  // 가입 여부가 드러나지 않도록 항상 같은 안내를 보여줍니다.
-  redirect("/connect/login?sent=1");
-}
-
-export default async function Login({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
+export default async function Login({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string; mode?: string; reset?: string }> }) {
   const locale = await getPortalLocale();
-  const m = getMessages(locale).connect.login;
-  const { sent, error } = await searchParams;
-  const msg = error === "link" ? m.invalidLink : error === "inactive" ? m.inactive : error === "email" ? getMessages(locale).connect.emailError : null;
+  const all = getMessages(locale).connect;
+  const m = all.login, a = all.auth;
+  const { sent, error, mode, reset } = await searchParams;
+
+  // 이미 로그인한 경우: 활성 회원이면 앱으로, 아니면 가입 연결을 시도하고 안내를 보여 줍니다.
+  const r = await getMe();
+  if (r && !r.demo && r.me.status === "active") redirect("/connect");
+  if (!r || !r.demo) {
+    const supabase = await createSupabaseServerClient();
+    const { data: cl } = await supabase.auth.getClaims();
+    const uid = cl?.claims?.sub;
+    if (uid) {
+      const { data: st } = await supabase.rpc("link_my_member");
+      if (st === "active") redirect("/connect");
+      const key = (st === "applicant" || st === "unverified" || st === "inactive" ? st : "none") as "applicant" | "unverified" | "inactive" | "none";
+      return (
+        <AuthCard title={a.pending.title} sub={a.pending.signedAs.replace("{email}", String(cl?.claims?.email ?? ""))}
+          footer={<form action={signOutAction}><button className="underline">{a.pending.logout}</button></form>}>
+          <p role="status" className="rounded-2xl bg-tint p-5 text-accent">{a.pending[key]}</p>
+          {key === "none" && <Link href={localizeHref(locale, "/join")} className="cbtn mt-5 inline-flex w-full justify-center">{a.pending.apply}</Link>}
+        </AuthCard>
+      );
+    }
+  }
+
+  const msg = error === "link" ? m.invalidLink : error === "inactive" ? m.inactive : error === "email" ? all.emailError
+    : error === "creds" ? a.errors.creds : error === "unconfirmed" ? a.errors.unconfirmed : error === "generic" ? a.errors.generic : null;
+  const link = mode === "link";
   return (
-    <div className="mx-auto max-w-md pt-6 md:pt-16">
-      <div className="cbezel c-rise"><div className="cbezel-in p-7 md:p-9">
-      <h1 className="display text-[2rem]">{m.title}</h1>
-      <p className="mt-3 text-soft">{m.sub}</p>
-      {sent ? (
-        <p role="status" className="mt-8 rounded-2xl bg-tint p-5 text-accent">{m.sent}</p>
+    <AuthCard title={a.loginTitle} sub={link ? m.sub : a.loginSub}
+      footer={<>
+        <p>{a.noAccount} <AuthLink href="/connect/signup">{a.signupTitle}</AuthLink></p>
+        {demoEnabled() && <p><Link href="/connect/demo" className="font-medium text-accent underline">{all.demo.title}</Link></p>}
+        <p>{m.notMember} <Link href={localizeHref(locale, "/apply?type=observe")} className="underline">{m.apply}</Link></p>
+      </>}>
+      {reset && <p role="status" className="mb-5 rounded-2xl bg-tint p-4 text-sm text-accent">{a.resetDone}</p>}
+      {!link && <SocialButtons google={a.google} apple={a.apple} or={a.or} note={a.socialNote} />}
+      {link ? (
+        sent ? <p role="status" className="rounded-2xl bg-tint p-5 text-accent">{m.sent}</p> : (
+          <form action={sendMagicLink} className="space-y-4">
+            <label className="block"><span className="mb-1.5 block text-sm font-medium">{m.email}</span><input name="email" type="email" required autoComplete="email" className="field" /></label>
+            {msg && <p role="alert" className="text-sm text-clay">{msg}</p>}
+            <button className="cbtn w-full">{m.send}</button>
+          </form>
+        )
       ) : (
-        <form action={sendLink} className="mt-8 space-y-4">
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium">{m.email}</span>
-            <input name="email" type="email" required autoComplete="email" className="field" />
-          </label>
+        <form action={passwordLogin} className="space-y-4">
+          <label className="block"><span className="mb-1.5 block text-sm font-medium">{a.email}</span><input name="email" type="email" required autoComplete="email" className="field" /></label>
+          <label className="block"><span className="mb-1.5 block text-sm font-medium">{a.password}</span><input name="password" type="password" required autoComplete="current-password" className="field" /></label>
           {msg && <p role="alert" className="text-sm text-clay">{msg}</p>}
-          <button className="cbtn w-full">{m.send}</button>
+          <button className="cbtn w-full">{a.loginBtn}</button>
         </form>
       )}
-      </div></div>
-      {demoEnabled() && <p className="mt-8 px-2 text-center text-sm"><Link href="/connect/demo" className="font-medium text-accent underline">{getMessages(locale).connect.demo.title}</Link></p>}
-      <p className="mt-8 px-2 text-center text-sm text-soft">
-        {m.notMember}{" "}
-        <Link href={localizeHref(locale, "/apply?type=observe")} className="underline">{m.apply}</Link>
+      <p className="mt-5 flex flex-wrap justify-between gap-2 text-sm">
+        <AuthLink href="/connect/forgot">{a.forgotLink}</AuthLink>
+        <AuthLink href={link ? "/connect/login" : "/connect/login?mode=link"}>{link ? a.magicBack : a.magic}</AuthLink>
       </p>
-    </div>
+    </AuthCard>
   );
 }
