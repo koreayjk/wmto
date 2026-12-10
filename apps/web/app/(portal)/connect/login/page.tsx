@@ -24,6 +24,9 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     const { data: cl } = await supabase.auth.getClaims();
     const uid = cl?.claims?.sub;
     if (uid) {
+      // 관리자 계정은 회원 신청 상태와 무관하게 관리자 화면으로 보냅니다.
+      const { data: adm } = await supabase.from("admins").select("user_id").eq("user_id", uid).maybeSingle();
+      if (adm) redirect("/admin");
       const { data: st } = await supabase.rpc("link_my_member");
       if (st === "active") redirect("/connect");
       const key = (st === "applicant" || st === "unverified" || st === "inactive" ? st : "none") as "applicant" | "unverified" | "inactive" | "none";
