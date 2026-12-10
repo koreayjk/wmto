@@ -13,7 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
     title: { default: m.site.name, template: "%s · WMTO" },
     description: m.site.description,
-    openGraph: { title: m.site.name, description: m.site.description, locale: locale === "en" ? "en_US" : "ko_KR", type: "website" },
+    openGraph: { title: m.site.name, description: m.site.description, locale: locale === "en" ? "en_US" : "ko_KR", type: "website", siteName: "WMTO", images: [{ url: locale === "en" ? "/brand/og-wmto-en.png" : "/brand/og-wmto.png", width: 1200, height: 630, alt: m.site.name }] },
+    twitter: { card: "summary_large_image", title: m.site.name, description: m.site.description, images: [locale === "en" ? "/brand/og-wmto-en.png" : "/brand/og-wmto.png"] },
   };
 }
 
