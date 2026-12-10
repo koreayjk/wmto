@@ -18,6 +18,7 @@ type Copy = {
   slots: { tent: string; filledLabel: string; youLabel: string; openLabel: string; you: string; filled: string[]; open: string[]; note: string };
   path: { title: string; sub: string; steps: { title: string; text: string }[] };
   photoNote: string;
+  gallery: string;
   synergy: { eyebrow: string; title: string; sub: string; roles: { tag: string; name: string; note: string }[]; steps: { who: string; title: string; text: string }[]; gainsTitle: string; gains: { who: string; text: string }[]; whyTitle: string; why: { title: string; text: string }[]; math: { value: string; unit: string; text: string }; note: string };
   photos: Record<"hero" | "workplace" | "gathering" | "oneToOne" | "referral" | "prayer", string>;
   faq: { title: string; items: { q: string; a: string }[]; more: string };
@@ -110,6 +111,7 @@ const ko: Copy = {
     ],
   },
   photoNote: "사진은 이해를 돕기 위한 연출 이미지입니다.",
+  gallery: "함께 모이는 사람들",
   synergy: {
     eyebrow: "CBC의 시너지",
     title: "한 번의 소개가, 세 사람의 일이 됩니다",
@@ -250,6 +252,7 @@ const en: Copy = {
     ],
   },
   photoNote: "Photos are illustrative images to aid understanding.",
+  gallery: "People who gather",
   synergy: {
     eyebrow: "The CBC synergy",
     title: "One introduction becomes work for three people",

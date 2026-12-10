@@ -34,7 +34,7 @@ export default async function CbcJoin({ params, searchParams }: { params: Promis
     try { categories = groupCategories(await loadCategories(createSupabaseAdminClient()), locale); } catch { categories = []; }
   }
   return (
-    <CbcShell locale={locale} switchHref={en ? "/join" : "/en/join"}>
+    <CbcShell photo={1} locale={locale} switchHref={en ? "/join" : "/en/join"}>
         <div className="mx-auto max-w-2xl px-6">
           <h1 className="display text-4xl md:text-5xl">{t.title}</h1>
           <p className="mt-4 text-soft">{t.sub}</p>

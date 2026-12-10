@@ -60,7 +60,7 @@ export const ko = {
     privacy: "개인정보 처리방침",
   },
   alts: {
-    hero: "카페에서 커피 머신 앞에 선 사업가",
+    hero: "카페 테이블에 둘러앉아 이야기하는 사업가들",
     base: "필리핀 선교본부",
   },
   labels: { step: "{n}단계", mission: "미션 {n}", week: "{n}주차", marquee: "WMTO의 네 가지 핵심 가치" },

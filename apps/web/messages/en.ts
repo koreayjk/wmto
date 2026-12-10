@@ -59,7 +59,7 @@ export const en: Messages = {
     privacy: "Privacy Policy",
   },
   alts: {
-    hero: "A business owner at a coffee machine in a cafe",
+    hero: "Business owners talking around a cafe table",
     base: "The mission base in the Philippines",
   },
   labels: { step: "Step {n}", mission: "Mission {n}", week: "Week {n}", marquee: "WMTO's four core values" },

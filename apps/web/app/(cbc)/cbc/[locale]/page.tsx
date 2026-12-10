@@ -3,10 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { BRAND } from "@/lib/brand";
 import { cbcCopy, isCbcLocale } from "@/lib/cbc-copy";
+import { Pix } from "@/components/Pix";
 
-const IMG = "/images/cbc";
-// eslint-disable-next-line @next/next/no-img-element
-const Photo = ({ name, alt }: { name: string; alt: string }) => <img src={`${IMG}/${name}.jpg`} alt={alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />;
 
 const GILT = "text-[#7A5F1E]"; // 흰 바탕용 금색(대비 4.5:1 이상)
 const EYEBROW = "text-[13px] font-semibold tracking-[0.08em]";
@@ -55,25 +53,24 @@ export default async function CbcHome({ params }: { params: Promise<{ locale: st
       </header>
 
       <main id="main" className="pb-20 lg:pb-0">
-        {/* 1. 첫 화면 */}
-        <section className="bg-[#071D3D] text-white">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 md:py-20 lg:grid-cols-[1.05fr_0.95fr]">
-            <div>
+        {/* 1. 첫 화면: 사진 전체 배경 */}
+        <section className="relative isolate overflow-hidden bg-[#071D3D] text-white">
+          <Pix n={18} en={en} priority pos="50% 40%" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#071D3D]/95 via-[#071D3D]/70 to-[#071D3D]/45 md:bg-gradient-to-r md:from-[#071D3D]/92 md:via-[#071D3D]/70 md:to-[#071D3D]/25" />
+          <div className="relative mx-auto flex min-h-[86svh] max-w-6xl items-center px-6 py-20 md:py-28">
+            <div className="max-w-3xl">
               <p className={`${EYEBROW} text-[#E0B85A]`}>{c.hero.eyebrow}</p>
-              <h1 className="display mt-5 max-w-3xl whitespace-pre-line text-[2rem] leading-[1.18] min-[400px]:text-[2.3rem] sm:text-[3rem] lg:text-[3.4rem]">{c.hero.title}</h1>
-              <p className="mt-6 max-w-2xl text-lg text-white/85 md:text-xl">{c.hero.sub}</p>
+              <h1 className="display mt-5 whitespace-pre-line text-[2rem] leading-[1.18] min-[400px]:text-[2.3rem] sm:text-[3rem] lg:text-[3.6rem]">{c.hero.title}</h1>
+              <p className="mt-6 max-w-2xl text-lg text-white/90 md:text-xl">{c.hero.sub}</p>
               <div className="mt-9 flex flex-wrap gap-3">
                 <Link href={join} className={`${btn} bg-[#E0B85A] text-[#071D3D] hover:bg-[#ebc872]`}>{c.hero.join}<ArrowRight size={18} weight="bold" aria-hidden /></Link>
-                <Link href="/connect/login" className={`${btn} text-white ring-1 ring-inset ring-white/30 hover:bg-white/10`}>{c.hero.login}</Link>
+                <Link href="/connect/login" className={`${btn} text-white ring-1 ring-inset ring-white/40 hover:bg-white/10`}>{c.hero.login}</Link>
               </div>
-              <p className="mt-8 max-w-xl text-sm leading-relaxed text-white/70">
-                {c.gloss.items.slice(0, 3).map((g, i) => <span key={g.term}>{i > 0 && " · "}<b className="font-semibold text-white/90">{g.term}</b> {g.text}</span>)}
+              <p className="mt-8 max-w-xl text-sm leading-relaxed text-white/75">
+                {c.gloss.items.slice(0, 3).map((g, i) => <span key={g.term}>{i > 0 && " · "}<b className="font-semibold text-white/95">{g.term}</b> {g.text}</span>)}
               </p>
+              <p className="mt-6 text-xs text-white/55">{c.photoNote}</p>
             </div>
-            <figure>
-              <div className="aspect-[4/3] overflow-hidden rounded-3xl ring-1 ring-white/15 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]"><Photo name="hero" alt={c.photos.hero} /></div>
-              <figcaption className="mt-2 text-xs text-white/60">{c.photoNote}</figcaption>
-            </figure>
           </div>
         </section>
 
@@ -91,13 +88,16 @@ export default async function CbcHome({ params }: { params: Promise<{ locale: st
               </li>
             ))}
           </ul>
+          <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[4, 16, 21, 36].map((n) => <li key={n} className="relative aspect-[4/3] overflow-hidden rounded-2xl"><Pix n={n} en={en} /></li>)}
+          </ul>
         </section>
 
         {/* 3. 왜 CBC + 사진 */}
         <section className="bg-tint">
           <div className={`${SECTION} grid items-center gap-10 lg:grid-cols-2`}>
             <figure>
-              <div className="aspect-[3/2] overflow-hidden rounded-3xl"><Photo name="workplace" alt={c.photos.workplace} /></div>
+              <div className="relative aspect-[3/2] overflow-hidden rounded-3xl"><Pix n={20} en={en} /></div>
             </figure>
             <div>
               <h2 className={H2}>{c.why.title}</h2>
@@ -137,8 +137,10 @@ export default async function CbcHome({ params }: { params: Promise<{ locale: st
         </section>
 
         {/* 4-1. 시너지 사례 */}
-        <section id="synergy" className="scroll-mt-20 bg-[#071D3D] text-white">
-          <div className={SECTION}>
+        <section id="synergy" className="relative isolate scroll-mt-20 overflow-hidden bg-[#071D3D] text-white">
+          <Pix n={17} en={en} />
+          <div aria-hidden className="absolute inset-0 bg-[#071D3D]/[0.86]" />
+          <div className={`${SECTION} relative`}>
             <p className={`${EYEBROW} text-[#E0B85A]`}>{c.synergy.eyebrow}</p>
             <h2 className={`${H2} mt-3 max-w-3xl`}>{c.synergy.title}</h2>
             <p className="mt-4 text-white/70">{c.synergy.sub}</p>
@@ -213,8 +215,8 @@ export default async function CbcHome({ params }: { params: Promise<{ locale: st
               ))}
             </ul>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <figure className="aspect-[3/2] overflow-hidden rounded-2xl"><Photo name="one-to-one" alt={c.photos.oneToOne} /></figure>
-              <figure className="aspect-[3/2] overflow-hidden rounded-2xl"><Photo name="referral" alt={c.photos.referral} /></figure>
+              <figure className="relative aspect-[3/2] overflow-hidden rounded-2xl"><Pix n={35} en={en} /></figure>
+              <figure className="relative aspect-[3/2] overflow-hidden rounded-2xl"><Pix n={8} en={en} /></figure>
             </div>
           </div>
         </section>
@@ -256,6 +258,10 @@ export default async function CbcHome({ params }: { params: Promise<{ locale: st
           </div>
         </section>
 
+        <section aria-hidden={false} className="mx-auto max-w-6xl px-6 pb-16 md:pb-24">
+          <div className="relative aspect-[21/9] min-h-[200px] overflow-hidden rounded-3xl"><Pix n={39} en={en} pos="50% 35%" /></div>
+        </section>
+
         {/* 7. 첫 방문 → 첫 90일(통합 타임라인) */}
         <section id="visit" className="scroll-mt-20 bg-tint">
           <div className={SECTION}>
@@ -278,7 +284,7 @@ export default async function CbcHome({ params }: { params: Promise<{ locale: st
 
         {/* 8. 지키는 것 + 용어 */}
         <section className={`${SECTION} grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]`}>
-          <figure><div className="aspect-[3/2] overflow-hidden rounded-3xl"><Photo name="prayer" alt={c.photos.prayer} /></div></figure>
+          <figure><div className="relative aspect-[3/2] overflow-hidden rounded-3xl"><Pix n={13} en={en} /></div></figure>
           <div>
             <h2 className={H2}>{c.trust.title}</h2>
             <ul className="mt-7 space-y-4">
@@ -289,13 +295,23 @@ export default async function CbcHome({ params }: { params: Promise<{ locale: st
 
         {/* 9. 선교(WMTO) */}
         <section className="border-y border-black/[0.06] bg-tint">
-          <div className={`${SECTION} max-w-4xl`}>
+          <div className={`${SECTION} grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]`}>
+            <div>
             <p className={`${EYEBROW} ${GILT}`}>{c.mission.eyebrow}</p>
             <h2 className={`${H2} mt-3`}>{c.mission.title}</h2>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink/80">{c.mission.text}</p>
             <Link href={mission} className={`${btn} mt-7 bg-white text-ink ring-1 ring-inset ring-ink/20 hover:bg-white/70`}>{c.mission.cta}<ArrowRight size={18} weight="bold" aria-hidden /></Link>
             <p className="mt-4 text-sm text-soft">{c.mission.note}</p>
+            </div>
+            <figure><div className="relative aspect-[4/3] overflow-hidden rounded-3xl"><Pix n={19} en={en} /></div></figure>
           </div>
+        </section>
+
+        <section aria-label={c.gallery} className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+          <h2 className={`${H2} mb-8`}>{c.gallery}</h2>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[2, 3, 5, 7, 9, 10, 11, 12, 14, 15, 22, 23].map((n) => <li key={n} className="relative aspect-[4/3] overflow-hidden rounded-2xl"><Pix n={n} en={en} /></li>)}
+          </ul>
         </section>
 
         {/* 10. 자주 묻는 질문 + 용어 */}
@@ -320,8 +336,10 @@ export default async function CbcHome({ params }: { params: Promise<{ locale: st
         </section>
 
         {/* 11. 마무리 */}
-        <section className="bg-[#071D3D] text-white">
-          <div className="mx-auto max-w-4xl px-6 py-16 text-center md:py-24">
+        <section className="relative isolate overflow-hidden bg-[#071D3D] text-white">
+          <Pix n={42} en={en} />
+          <div aria-hidden className="absolute inset-0 bg-[#071D3D]/80" />
+          <div className="relative mx-auto max-w-4xl px-6 py-20 text-center md:py-32">
             <h2 className="display text-[1.8rem] md:text-[2.3rem]">{c.final.title}</h2>
             <p className="mx-auto mt-4 max-w-xl text-white/85">{c.final.text}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">

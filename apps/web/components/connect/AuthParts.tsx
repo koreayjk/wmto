@@ -1,11 +1,16 @@
 import Link from "next/link";
+import { Pix } from "@/components/Pix";
 import type { ReactNode } from "react";
 import { oauth } from "@/app/(portal)/connect/login/actions";
 import { enabledProviders } from "@/lib/auth-providers";
 
 export function AuthCard({ title, sub, children, footer }: { title: string; sub?: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="mx-auto max-w-md pt-6 md:pt-16">
+    <div className="mx-auto max-w-md pt-6 md:pt-12">
+      <div aria-hidden className="relative mb-4 h-32 overflow-hidden rounded-3xl md:h-40">
+        <Pix n={10} pos="50% 45%" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#071D3D]/50 to-transparent" />
+      </div>
       <div className="cbezel c-rise"><div className="cbezel-in p-7 md:p-9">
         <h1 className="display text-[2rem]">{title}</h1>
         {sub && <p className="mt-3 text-soft">{sub}</p>}

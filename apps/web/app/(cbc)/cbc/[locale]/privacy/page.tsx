@@ -16,7 +16,7 @@ export default async function CbcPrivacy({ params }: { params: Promise<{ locale:
   if (!isCbcLocale(locale)) notFound();
   const p = getMessages(locale).privacy;
   return (
-    <CbcShell locale={locale} switchHref={locale === "en" ? "/privacy" : "/en/privacy"}>
+    <CbcShell photo={31} locale={locale} switchHref={locale === "en" ? "/privacy" : "/en/privacy"}>
       <div className="mx-auto max-w-2xl px-6">
         <h1 className="display text-4xl md:text-5xl">{p.title}</h1>
         <div className="mt-8 space-y-6 text-soft">
