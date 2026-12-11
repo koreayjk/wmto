@@ -6,7 +6,7 @@ import { applicationStatuses, type ApplicationStatus, type ApplicationType } fro
 type Row = {
   id: string; type: ApplicationType; message: string | null; details: Record<string, unknown>;
   status: ApplicationStatus; created_at: string;
-  members: { name: string; email: string; phone: string | null; country: string | null; role: string | null } | null;
+  members: { name: string; email: string; phone: string | null; country: string | null; role: string | null; chapter: string | null; district: string | null; region: string | null; status: string; mentor_profiles: { business_name: string | null; industry: string | null; stage: string | null } | null } | null;
 };
 
 const statusLabel: Record<ApplicationStatus, string> = { new: "신규", contacted: "연락함", done: "완료" };
@@ -27,7 +27,7 @@ export default async function AdminApplications({ searchParams }: { searchParams
 
   let q = supabase
     .from("applications")
-    .select("id,type,message,details,status,created_at,members(name,email,phone,country,role)")
+    .select("id,type,message,details,status,created_at,members(name,email,phone,country,role,chapter,district,region,status,mentor_profiles(business_name,industry,stage))")
     .order("created_at", { ascending: false })
     .limit(200);
   if (status && (applicationStatuses as readonly string[]).includes(status)) q = q.eq("status", status);
@@ -54,8 +54,20 @@ export default async function AdminApplications({ searchParams }: { searchParams
               <p className="mt-1 font-medium">
                 {r.members?.name} <span className="font-normal text-soft">{r.members?.email}{r.members?.phone ? ` · ${r.members.phone}` : ""}{r.members?.country ? ` · ${r.members.country}` : ""}</span>
               </p>
+              {r.members && (() => {
+                const mm = r.members, bp = mm.mentor_profiles;
+                const rows: [string, string | null | undefined][] = [
+                  ["회사·사업", bp?.business_name], ["업종", bp?.industry], ["지역", [mm.country, mm.region, mm.district].filter(Boolean).join(" · ") || null],
+                  ["텐트", mm.chapter], ["회원 상태", { applicant: "신청자", active: "활성 회원", inactive: "비활성" }[mm.status] ?? mm.status],
+                ];
+                return (
+                  <dl className="mt-3 grid max-w-xl grid-cols-[5.5rem_1fr] gap-x-3 gap-y-1 text-sm">
+                    {rows.filter(([, v]) => v).map(([k, v]) => <div key={k} className="contents"><dt className="text-soft">{k}</dt><dd>{v}</dd></div>)}
+                  </dl>
+                );
+              })()}
               {r.message && <p className="mt-2 whitespace-pre-line">{r.message}</p>}
-              {Object.keys(r.details ?? {}).length > 0 && (
+              {Object.keys(r.details ?? {}).some((k) => { const v = (r.details as Record<string, unknown>)[k]; return Array.isArray(v) ? v.length > 0 : v != null && v !== ""; }) && (
                 <p className="mt-2 break-all text-xs text-soft">{JSON.stringify(r.details)}</p>
               )}
             </div>

@@ -4,7 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { roles, type Role } from "@/lib/codes";
 import { getMessages } from "@/lib/i18n";
 
-type Member = { id: string; role: Role | null; name: string; email: string; phone: string | null; country: string | null; status: "applicant" | "active" | "inactive"; auth_user_id: string | null; created_at: string };
+type Member = { id: string; role: Role | null; name: string; email: string; phone: string | null; country: string | null; status: "applicant" | "active" | "inactive"; auth_user_id: string | null; created_at: string; district?: string | null; chapter?: string | null; mentor_profiles?: { business_name: string | null; industry: string | null } | null };
 
 const statusLabel = { applicant: "신청자", active: "활성", inactive: "비활성" } as const;
 
@@ -67,7 +67,7 @@ export default async function AdminMembers() {
   const { supabase } = await requireAdmin();
   const roleLabel = getMessages().apply.options.role;
   const [{ data }, { data: adm }] = await Promise.all([
-    supabase.from("members").select("*").order("created_at", { ascending: false }).limit(300),
+    supabase.from("members").select("*, mentor_profiles(business_name,industry)").order("created_at", { ascending: false }).limit(300),
     supabase.rpc("admission_overview"),
   ]);
   const admBy = new Map(((adm ?? []) as Adm[]).map((a) => [a.member_id, a]));
@@ -128,6 +128,9 @@ export default async function AdminMembers() {
             <span>
               {x.name} <span className="text-soft">{x.email}</span>
               <span className="ml-2 text-xs text-clay">{x.role ? roleLabel[x.role] : "-"} · {statusLabel[x.status]}</span>
+              {(x.mentor_profiles?.business_name || x.country || x.chapter) && (
+                <span className="mt-0.5 block text-sm text-soft">{[x.mentor_profiles?.business_name, x.mentor_profiles?.industry, [x.country, x.district].filter(Boolean).join(" "), x.chapter].filter(Boolean).join(" · ")}</span>
+              )}
             </span>
             <form action={setStatus}>
               <input type="hidden" name="id" value={x.id} />
