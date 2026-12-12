@@ -28,6 +28,14 @@ async function waitlist(fd: FormData) {
 
 type Adm = { member_id: string; category_name: string; region_key: string | null; region_label: string | null; chapters: number | null; open_chapters: number | null; waiting: boolean; waiting_since: string | null };
 
+/** 앱 계정이 없으면 초대 메일로 만들고(이미 가입된 이메일이면 연결), auth 사용자 id 를 돌려줍니다. */
+async function ensureAuthUser(db: ReturnType<typeof createSupabaseAdminClient>, m: { email: string; auth_user_id: string | null }) {
+  if (m.auth_user_id) return m.auth_user_id;
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const { data, error } = await db.auth.admin.inviteUserByEmail(m.email, { redirectTo: `${site}/auth/confirm?next=/connect`, data: { wmto_member: true } });
+  return data?.user?.id ?? (error ? await findAuthUserId(db, m.email) : null);
+}
+
 async function approve(fd: FormData) {
   "use server";
   const { supabase: adminAuthed } = await requireAdmin(); // 관리자 확인 후, 계정 생성은 서비스 키로 수행
@@ -38,12 +46,7 @@ async function approve(fd: FormData) {
   const role = (m.role ?? String(fd.get("role"))) as Role;
   if (!(roles as readonly string[]).includes(role)) return;
 
-  let userId: string | null = m.auth_user_id;
-  if (!userId) {
-    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-    const { data, error } = await db.auth.admin.inviteUserByEmail(m.email, { redirectTo: `${site}/auth/confirm?next=/connect`, data: { wmto_member: true } });
-    userId = data?.user?.id ?? (error ? await findAuthUserId(db, m.email) : null);
-  }
+  const userId = await ensureAuthUser(db, m);
   if (!userId) { console.error("approve: could not create or find auth user for", m.email); return; }
 
   await db.from("members").update({ status: "active", role, auth_user_id: userId }).eq("id", id);
@@ -59,7 +62,18 @@ async function setStatus(fd: FormData) {
   const status = String(fd.get("status"));
   if (status !== "inactive" && status !== "active") return;
   const db = createSupabaseAdminClient();
-  await db.from("members").update({ status }).eq("id", String(fd.get("id"))).not("auth_user_id", "is", null);
+  const id = String(fd.get("id"));
+  const { data: m } = await db.from("members").select("id,email,role,auth_user_id").eq("id", id).single();
+  if (!m) return;
+  if (status === "inactive") {
+    await db.from("members").update({ status }).eq("id", id);
+  } else {
+    // 앱 계정이 없는 회원(예: 계정 없이 비활성 처리된 회원)은 다시 활성화할 때 계정을 만들어 연결
+    const userId = await ensureAuthUser(db, m);
+    if (!userId) { console.error("setStatus: could not create or find auth user for", m.email); return; }
+    await db.from("members").update({ status, auth_user_id: userId }).eq("id", id);
+    if (m.role) await db.from(`${m.role}_profiles`).upsert({ member_id: id }, { onConflict: "member_id", ignoreDuplicates: true });
+  }
   revalidatePath("/admin/members");
 }
 
@@ -127,7 +141,8 @@ export default async function AdminMembers() {
           <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <span>
               {x.name} <span className="text-soft">{x.email}</span>
-              <span className="ml-2 text-xs text-clay">{x.role ? roleLabel[x.role] : "-"} · {statusLabel[x.status]}</span>
+              <span className="ml-2 text-xs text-clay">{x.role ? roleLabel[x.role] : "-"}</span>
+              <span className={`ml-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${x.status === "active" ? "bg-accent/10 text-accent" : "bg-black/[0.06] text-soft"}`}>{statusLabel[x.status]}</span>
               {(x.mentor_profiles?.business_name || x.country || x.chapter) && (
                 <span className="mt-0.5 block text-sm text-soft">{[x.mentor_profiles?.business_name, x.mentor_profiles?.industry, [x.country, x.district].filter(Boolean).join(" "), x.chapter].filter(Boolean).join(" · ")}</span>
               )}
@@ -135,7 +150,9 @@ export default async function AdminMembers() {
             <form action={setStatus}>
               <input type="hidden" name="id" value={x.id} />
               <input type="hidden" name="status" value={x.status === "active" ? "inactive" : "active"} />
-              <button className="text-sm text-soft hover:text-clay">{x.status === "active" ? "비활성화" : "활성화"}</button>
+              <button className={`cbtn cbtn-sm ${x.status === "active" ? "cbtn-quiet" : ""}`} title={x.status === "active" ? "로그인과 앱 사용을 막습니다" : x.auth_user_id ? "다시 앱을 쓸 수 있게 합니다" : "앱 계정을 만들고 초대 메일을 보냅니다"}>
+                {x.status === "active" ? "비활성화하기" : x.auth_user_id ? "활성화하기" : "활성화·초대"}
+              </button>
             </form>
           </li>
         ))}
