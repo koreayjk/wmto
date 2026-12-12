@@ -9,12 +9,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isCbcLocale(locale)) return {};
   const c = cbcCopy[locale].meta;
+  // 카톡·SNS 미리보기는 한국어/영어 주소 모두 영어로 보여 줍니다(검색 결과 제목·설명은 각 언어 그대로).
+  const o = cbcCopy.en.meta;
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
     title: c.title, description: c.description,
     alternates: { canonical: locale === "en" ? "/en" : "/", languages: { ko: "/", en: "/en" } },
-    openGraph: { title: c.title, description: c.description, locale: locale === "en" ? "en_US" : "ko_KR", type: "website", images: [{ url: locale === "en" ? "/brand/og-cbc-en.png" : "/brand/og-cbc.png", width: 1200, height: 630, alt: c.title }], siteName: "CBC" },
-    twitter: { card: "summary_large_image", title: c.title, description: c.description, images: [locale === "en" ? "/brand/og-cbc-en.png" : "/brand/og-cbc.png"] },
+    openGraph: { title: o.title, description: o.description, locale: locale === "en" ? "en_US" : "ko_KR", type: "website", images: [{ url: "/brand/og-cbc-en.png", width: 1200, height: 630, alt: o.title }], siteName: "CBC" },
+    twitter: { card: "summary_large_image", title: o.title, description: o.description, images: ["/brand/og-cbc-en.png"] },
   };
 }
 
