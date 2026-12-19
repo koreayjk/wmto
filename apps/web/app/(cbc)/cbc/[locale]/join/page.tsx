@@ -40,7 +40,7 @@ export default async function CbcJoin({ params, searchParams }: { params: Promis
           <p className="mt-4 text-soft">{t.sub}</p>
           <nav aria-label={t.label} className="mt-8 flex flex-wrap gap-2 text-sm">
             {(["mentor_join", "contact"] as const).map((k) => (
-              <Link key={k} href={`${base}/join?type=${k}`} className={`inline-flex min-h-[44px] items-center rounded-full border px-4 transition-colors ${k === type ? "border-accent bg-accent text-white" : "border-black/15 text-soft hover:border-ink"}`}>{t.tabs[k]}</Link>
+              <Link key={k} href={`${base}/join?type=${k}`} className={`inline-flex min-h-[44px] items-center rounded-full border px-4 transition-colors ${k === type ? "border-[#071D3D] bg-[#071D3D] text-white" : "border-black/15 text-soft hover:border-ink"}`}>{t.tabs[k]}</Link>
             ))}
           </nav>
           <ApplyForm key={type} variant="cbc" type={type} categories={categories} backHref={en ? "/en" : "/"} />

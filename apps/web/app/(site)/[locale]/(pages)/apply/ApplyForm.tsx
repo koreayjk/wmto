@@ -182,7 +182,7 @@ export function ApplyForm({ type, categories = [], backHref, variant }: { varian
 
       <button
         disabled={pending}
-        className="w-full rounded-full bg-accent py-4 font-semibold text-white transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[var(--accent-hover)] active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:px-16"
+        className={`w-full rounded-full py-4 font-semibold text-white transition duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98] ${variant === "cbc" ? "bg-[#071D3D] hover:bg-[#0d2a52]" : "bg-accent hover:bg-[var(--accent-hover)]"} disabled:opacity-60 sm:w-auto sm:px-16`}
       >
         {pending ? m.submitting : m.submit}
       </button>
