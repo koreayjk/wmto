@@ -6,7 +6,7 @@ import { enabledProviders } from "@/lib/auth-providers";
 
 export function AuthCard({ title, sub, children, footer }: { title: string; sub?: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="mx-auto max-w-md pt-6 md:pt-12">
+    <div className="cbc-scope mx-auto max-w-md pt-6 md:pt-12">
       <div aria-hidden className="relative mb-4 h-32 overflow-hidden rounded-3xl md:h-40">
         <Pix n={10} pos="50% 45%" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#071D3D]/50 to-transparent" />
