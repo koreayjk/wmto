@@ -9,7 +9,7 @@ export function CbcShell({ locale, switchHref, photo, children }: { locale: CbcL
   const c = cbcCopy[locale];
   const link = "inline-flex min-h-[44px] items-center rounded-full px-3 text-ink/80 hover:text-ink";
   return (
-    <div className="break-keep">
+    <div className="cbc-scope break-keep">
       <header className="border-b border-black/[0.06] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-2">
           <Link href={en ? "/en" : "/"} aria-label={BRAND} className="flex min-h-[44px] items-center">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/cbc-mark.svg" alt={BRAND} width={52} height={32} className="h-8 w-auto" /></Link>

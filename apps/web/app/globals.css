@@ -186,6 +186,7 @@ img, svg, video { max-width: 100%; }
 }
 .connect .field:hover { border-color: rgba(22, 24, 29, 0.28); }
 .connect .field:focus { background: #fff; border-color: var(--accent); }
+.cbc-scope .field:focus { border-color: #071D3D; box-shadow: 0 0 0 3px rgba(7,29,61,.14); }
 @keyframes cRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .c-rise { animation: cRise 0.9s var(--ease) both; }
 .c-rise:nth-child(2) { animation-delay: 0.07s; } .c-rise:nth-child(3) { animation-delay: 0.14s; }
