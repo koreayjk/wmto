@@ -41,10 +41,10 @@ export function RoleHome({ name, photo, sub, hello, greeting, locale, stats, tod
 
         <section>
           <h2 className="mb-3 text-[1.35rem] font-bold">{todayTitle}</h2>
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#0b3d35] px-6 py-5 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#071D3D] px-6 py-5 text-white">
             <p className="max-w-xl text-[1.1rem] leading-snug">{today.text}</p>
             {today.href && today.cta && (
-              <Link href={today.href} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#0b3d35]">{today.cta}<ArrowUpRight size={16} aria-hidden /></Link>
+              <Link href={today.href} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#071D3D]">{today.cta}<ArrowUpRight size={16} aria-hidden /></Link>
             )}
           </div>
           {shortcuts.length > 0 && (
