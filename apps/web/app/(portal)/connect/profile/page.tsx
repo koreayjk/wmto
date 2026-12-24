@@ -39,7 +39,7 @@ async function saveProfile(fd: FormData) {
     const { error } = await supabase.from("mentor_profiles").update({
       business_name: opt(fd, "business_name"), ...(!curRow?.category_id && !cid ? { industry: opt(fd, "industry") } : {}), ...(fd.has("mission_heart") ? { contribution_types: types } : {}),
       intro: opt(fd, "intro", 1500), keywords: opt(fd, "keywords", 300), years_in_business: /^\d{1,2}$/.test(String(fd.get("years") ?? "")) ? Number(fd.get("years")) : null,
-      website: opt(fd, "website", 200), business_address: opt(fd, "business_address", 200), business_phone: opt(fd, "business_phone", 50), share: Object.fromEntries(SHARE_KEYS.map((k) => [k, fd.get(`share_${k}`) === "on"])), church: opt(fd, "church", 120), faith_story: opt(fd, "faith_story", 1000), ...(fd.has("mission_heart") ? { mission_heart: opt(fd, "mission_heart", 1000) } : {}),
+      website: opt(fd, "website", 200), business_address: opt(fd, "business_address", 200), business_phone: opt(fd, "business_phone", 50), share: Object.fromEntries(SHARE_KEYS.map((k) => [k, fd.get(`share_${k}`) === "on"])), offerings: [0, 1, 2].map((n) => ({ title: String(fd.get(`off_title_${n}`) ?? "").trim().slice(0, 60), text: String(fd.get(`off_text_${n}`) ?? "").trim().slice(0, 200) })).filter((o) => o.title), seeking: opt(fd, "seeking", 400), church: opt(fd, "church", 120), faith_story: opt(fd, "faith_story", 1000), ...(fd.has("mission_heart") ? { mission_heart: opt(fd, "mission_heart", 1000) } : {}),
     }).eq("member_id", me.id);
     if (error?.message.includes("category_taken")) redirect("/connect/profile?error=category_taken");
   } else if (me.role === "partner") {
@@ -208,6 +208,19 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
               <h3 className="pt-2 text-[13px] font-medium text-soft">{t.more.title}</h3>
               <label className="block"><span className={labelCls}>{t.more.intro}</span><textarea name="intro" rows={3} maxLength={1500} defaultValue={(p.intro as string) ?? ""} placeholder={t.more.introHint} className="field" /></label>
               <label className="block"><span className={labelCls}>{t.more.keywords}</span><input name="keywords" maxLength={300} defaultValue={(p.keywords as string) ?? ""} placeholder={t.more.keywordsHint} className="field" /></label>
+              <fieldset className="space-y-3">
+                <legend className={labelCls}>{locale === "en" ? "What we do (up to 3 services or products)" : "하는 일 (대표 서비스·상품 최대 3개)"}</legend>
+                {[0, 1, 2].map((n) => {
+                  const o = ((p.offerings as { title?: string; text?: string }[] | null) ?? [])[n];
+                  return (
+                    <div key={n} className="grid gap-2 sm:grid-cols-[1fr_2fr]">
+                      <input name={`off_title_${n}`} maxLength={60} defaultValue={o?.title ?? ""} placeholder={locale === "en" ? "Name" : "이름"} className="field" />
+                      <input name={`off_text_${n}`} maxLength={200} defaultValue={o?.text ?? ""} placeholder={locale === "en" ? "One-line description" : "한 줄 설명"} className="field" />
+                    </div>
+                  );
+                })}
+              </fieldset>
+              <label className="block"><span className={labelCls}>{locale === "en" ? "Looking for (customers, partners, connections)" : "이런 고객·연결을 찾습니다"}</span><textarea name="seeking" rows={2} maxLength={400} defaultValue={(p.seeking as string) ?? ""} className="field" /></label>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block"><span className={labelCls}>{t.more.years}</span><input name="years" type="number" min={0} max={99} defaultValue={(p.years_in_business as number | null) ?? ""} className="field" /></label>
                 <label className="block"><span className={labelCls}>{t.more.website}</span><input name="website" type="url" maxLength={200} defaultValue={(p.website as string) ?? ""} className="field" /></label>

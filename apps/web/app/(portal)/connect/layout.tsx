@@ -105,7 +105,7 @@ export default async function ConnectLayout({ children }: { children: React.Reac
 
   const it = m.more.items;
   const role = active?.role;
-  const network: { href: string; label: string }[] = [{ href: "/connect/tent", label: m.tent.title }];
+  const network: { href: string; label: string }[] = [{ href: "/connect/tent", label: m.tent.title }, { href: "/connect/directory", label: locale === "en" ? "Member businesses" : "회원 사업 둘러보기" }];
   if (role === "partner") network.push({ href: "/connect/matching", label: it.matching.name }, { href: "/connect/thanks", label: it.thanks.name });
   const missionOk = !!active && hasMission(active);
   if (role === "mentor") network.push({ href: "/connect/presentations", label: m.presentations.nav }, { href: "/connect/circles", label: m.circles.nav }, { href: "/connect/testimonials", label: m.testimonials.nav }, { href: "/connect/one-to-one", label: m.oneToOne.nav }, { href: "/connect/visitors", label: m.visitors.nav }, ...(missionOk ? [{ href: "/connect/matching", label: it.requests.name }] : r?.demo ? [] : [{ href: "/connect/mission", label: m.mission.nav }]), { href: "/connect/referrals", label: it.referrals.name }, ...(missionOk ? [{ href: "/connect/thanks", label: it.thanks.name }] : []));
