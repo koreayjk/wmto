@@ -909,6 +909,9 @@ export const ko = {
     notifications: {
       nav: "알림", title: "알림", sub: "내가 확인하거나 답해야 할 일, 그리고 소식을 모아 보여 드려요.", empty: "새 알림이 없어요.", markAll: "모두 읽음", unread: "새 알림",
       kinds: {
+        connect_request: "{name} 님이 소개를 요청했어요. 회원 사업 둘러보기에서 확인해 주세요.",
+        connect_accepted: "{name} 님이 소개 요청을 수락했어요. 연락처를 확인해 보세요.",
+        connect_declined: "{name} 님이 이번에는 소개 요청을 수락하지 않았어요.",
         o2o_request: "{name} 님이 1:1 만남 기록을 남겼어요. 확인해 주세요.",
         o2o_confirmed: "{name} 님이 1:1 만남을 확인했어요.",
         o2o_declined: "{name} 님이 1:1 만남 기록을 확인하지 않았어요.",

@@ -14,19 +14,21 @@ export type ShowItem = {
 const L = {
   ko: { search: "사업·이름·키워드 검색", all: "전체 업종", allRegion: "전체 지역", count: (n: number) => `${n}곳`, none: "조건에 맞는 회원이 없습니다", me: "내 카드", edit: "내 카드 편집",
     offer: "하는 일", seeking: "이런 연결을 찾습니다", about: "소개", web: "웹사이트", phone: "사업장 전화", addr: "주소", tent: "텐트", years: (n: number) => `${n}년차`, close: "닫기",
-    empty: "아직 소개를 채우지 않았습니다", hint: "연락처는 본인이 공개한 사업장 정보만 보입니다. 소개가 필요하면 텐트 모임이나 1:1 만남에서 이어 가세요." },
+    empty: "아직 소개를 채우지 않았습니다", ask: "소개 요청", askHint: "어떤 일로 만나고 싶은지 적어 주세요. 상대가 수락하면 연락처가 열립니다.", ph: "예: 저희 매장 인테리어를 상담받고 싶습니다", submit: "요청 보내기", ok: "요청을 보냈습니다. 수락하시면 알려 드립니다.", pending: "이미 보낸 요청이 있습니다.", limit: "오늘 보낼 수 있는 요청을 모두 보냈습니다.", error: "보내지 못했습니다. 잠시 후 다시 시도해 주세요." },
   en: { search: "Search business, name, keyword", all: "All industries", allRegion: "All regions", count: (n: number) => `${n}`, none: "No matching members", me: "My card", edit: "Edit my card",
     offer: "What we do", seeking: "Looking for", about: "About", web: "Website", phone: "Business phone", addr: "Address", tent: "Tent", years: (n: number) => `${n} yrs`, close: "Close",
-    empty: "Not filled in yet", hint: "Only business details each member chose to share are shown. Continue through your tent meetings or 1:1s." },
+    empty: "Not filled in yet", ask: "Request an introduction", askHint: "Say what you would like to meet about. Contact details open once they accept.", ph: "e.g. I would like advice on our shop interior", submit: "Send request", ok: "Request sent. We will tell you when they respond.", pending: "You already have a pending request.", limit: "You have reached today's limit.", error: "Could not send. Please try again." },
 };
 
-export function Showcase({ items, locale }: { items: ShowItem[]; locale: "ko" | "en" }) {
+export function Showcase({ items, locale, send, canSend }: { items: ShowItem[]; locale: "ko" | "en"; send: (to: string, message: string) => Promise<"ok" | "pending" | "limit" | "error">; canSend: boolean }) {
   const t = L[locale];
   const [q, setQ] = useState("");
   const [ind, setInd] = useState("");
   const [reg, setReg] = useState("");
   const [sel, setSel] = useState<ShowItem | null>(null);
   const ref = useRef<HTMLDialogElement>(null);
+  const [msg, setMsg] = useState("");
+  const [res, setRes] = useState<"" | "busy" | "ok" | "pending" | "limit" | "error">("");
 
   const inds = useMemo(() => [...new Set(items.map((i) => i.industry).filter(Boolean) as string[])].sort(), [items]);
   const regs = useMemo(() => [...new Set(items.map((i) => i.region).filter(Boolean) as string[])].sort(), [items]);
@@ -39,7 +41,7 @@ export function Showcase({ items, locale }: { items: ShowItem[]; locale: "ko" | 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (sel && !d.open) d.showModal();
+    if (sel && !d.open) { setMsg(""); setRes(""); d.showModal(); }
     if (!sel && d.open) d.close();
   }, [sel]);
 
@@ -122,9 +124,24 @@ export function Showcase({ items, locale }: { items: ShowItem[]; locale: "ko" | 
                   {sel.business_address && <div className="flex gap-3"><dt className="w-24 shrink-0 text-soft">{t.addr}</dt><dd>{sel.business_address}</dd></div>}
                 </dl>
               )}
-              {sel.is_me
-                ? <Link href="/connect/profile" className="cbtn cbtn-sm">{t.edit}</Link>
-                : <p className="text-[13px] leading-relaxed text-soft">{t.hint}</p>}
+              {sel.is_me ? <Link href="/connect/profile" className="cbtn cbtn-sm">{t.edit}</Link> : canSend && (
+                <form className="space-y-3 border-t border-black/[0.06] pt-4" onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!msg.trim() || res === "busy") return;
+                  setRes("busy");
+                  try { setRes(await send(sel.id, msg)); } catch { setRes("error"); }
+                }}>
+                  <h3 className="text-[13px] font-medium text-soft">{t.ask}</h3>
+                  {res === "ok" ? <p className="text-[15px] font-medium text-[#071D3D]">{t.ok}</p> : (
+                    <>
+                      <p className="text-[13px] text-soft">{t.askHint}</p>
+                      <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} maxLength={500} placeholder={t.ph} className="field" />
+                      <button disabled={res === "busy" || !msg.trim()} className="cbtn cbtn-sm disabled:opacity-60">{t.submit}</button>
+                      {(res === "pending" || res === "limit" || res === "error") && <p role="alert" className="text-sm text-red-700">{t[res]}</p>}
+                    </>
+                  )}
+                </form>
+              )}
             </div>
           </div>
         )}

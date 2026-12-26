@@ -898,6 +898,9 @@ export const en: Messages = {
     notifications: {
       nav: "Notifications", title: "Notifications", sub: "Things to confirm or answer, and updates, in one place.", empty: "No new notifications.", markAll: "Mark all read", unread: "New",
       kinds: {
+        connect_request: "{name} sent you an introduction request. See it under Member businesses.",
+        connect_accepted: "{name} accepted your request. Their contact details are now available.",
+        connect_declined: "{name} did not accept your request this time.",
         o2o_request: "{name} logged a 1:1 meeting with you. Please confirm.",
         o2o_confirmed: "{name} confirmed your 1:1 meeting.",
         o2o_declined: "{name} did not confirm your 1:1 record.",
