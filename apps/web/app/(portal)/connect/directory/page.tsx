@@ -37,6 +37,13 @@ export default async function DirectoryPage() {
   const incoming = ((rq as { incoming?: Req[] } | null)?.incoming ?? []);
   const outgoing = ((rq as { outgoing?: Req[] } | null)?.outgoing ?? []);
   const pend = incoming.filter((x) => x.status === "pending");
+  const met = incoming.filter((x) => x.status === "accepted");
+  const contact = (x: Req) => x.status === "accepted" && (x.email || x.phone) ? (
+    <p className="flex flex-wrap gap-x-4 gap-y-1 break-all rounded-xl bg-tint px-4 py-3 text-[15px]">
+      {x.email && <a href={`mailto:${x.email}`} className="underline">{x.email}</a>}
+      {x.phone && <a href={`tel:${x.phone.replace(/[^\d+]/g, "")}`} className="underline">{x.phone}</a>}
+    </p>
+  ) : null;
   const statusLabel = { pending: en ? "Waiting" : "답변 대기", accepted: en ? "Accepted" : "수락됨", declined: en ? "Declined" : "정중히 거절됨" };
   const who = (x: Req) => <span className="flex items-center gap-3"><Avatar name={x.name} url={x.photo_url} size={36} /><span className="min-w-0"><span className="block truncate font-medium">{x.business_name || x.name}</span><span className="block truncate text-[13px] text-soft">{x.name}{x.industry ? ` · ${x.industry}` : ""}</span></span></span>;
 
@@ -55,10 +62,24 @@ export default async function DirectoryPage() {
                     <p className="whitespace-pre-line text-[15px] leading-relaxed">{x.message}</p>
                     <form action={respond} className="flex flex-wrap items-center gap-2">
                       <input type="hidden" name="id" value={x.id} />
-                      <button name="accept" value="1" className="cbtn cbtn-sm">{en ? "Accept and share my contact" : "수락하고 연락처 공개"}</button>
+                      <button name="accept" value="1" className="cbtn cbtn-sm">{en ? "Accept and share contacts" : "수락하고 서로 연락처 공개"}</button>
                       <button name="accept" value="0" className="cbtn cbtn-quiet cbtn-sm">{en ? "Not now" : "이번에는 어렵습니다"}</button>
                       <span className="text-xs text-soft">{fmtDate(x.created_at, locale)}</span>
                     </form>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+          {met.length > 0 && (
+            <Card>
+              <h2 className="font-semibold">{en ? "Requests I accepted" : "내가 수락한 요청"}</h2>
+              <ul className="mt-3 divide-y divide-black/[0.06]">
+                {met.map((x) => (
+                  <li key={x.id} className="space-y-2 py-4 first:pt-0 last:pb-0">
+                    <div className="flex items-center justify-between gap-3">{who(x)}<span className="shrink-0 text-xs text-soft">{fmtDate(x.created_at, locale)}</span></div>
+                    <p className="whitespace-pre-line text-[15px] leading-relaxed">{x.message}</p>
+                    {contact(x)}
                   </li>
                 ))}
               </ul>
@@ -71,9 +92,7 @@ export default async function DirectoryPage() {
                 {outgoing.map((x) => (
                   <li key={x.id} className="space-y-2 py-4 first:pt-0 last:pb-0">
                     <div className="flex items-center justify-between gap-3">{who(x)}<span className="shrink-0 text-xs text-soft">{statusLabel[x.status]} · {fmtDate(x.created_at, locale)}</span></div>
-                    {x.status === "accepted" && (x.email || x.phone) && (
-                      <p className="rounded-xl bg-tint px-4 py-3 text-[15px]">{[x.email, x.phone].filter(Boolean).join(" · ")}</p>
-                    )}
+                    {contact(x)}
                   </li>
                 ))}
               </ul>

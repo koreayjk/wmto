@@ -14,10 +14,10 @@ export type ShowItem = {
 const L = {
   ko: { search: "사업·이름·키워드 검색", all: "전체 업종", allRegion: "전체 지역", count: (n: number) => `${n}곳`, none: "조건에 맞는 회원이 없습니다", me: "내 카드", edit: "내 카드 편집",
     offer: "하는 일", seeking: "이런 연결을 찾습니다", about: "소개", web: "웹사이트", phone: "사업장 전화", addr: "주소", tent: "텐트", years: (n: number) => `${n}년차`, close: "닫기",
-    empty: "아직 소개를 채우지 않았습니다", ask: "소개 요청", askHint: "어떤 일로 만나고 싶은지 적어 주세요. 상대가 수락하면 연락처가 열립니다.", ph: "예: 저희 매장 인테리어를 상담받고 싶습니다", submit: "요청 보내기", ok: "요청을 보냈습니다. 수락하시면 알려 드립니다.", pending: "이미 보낸 요청이 있습니다.", limit: "오늘 보낼 수 있는 요청을 모두 보냈습니다.", error: "보내지 못했습니다. 잠시 후 다시 시도해 주세요." },
+    empty: "아직 소개를 채우지 않았습니다", ask: "소개 요청", askHint: "어떤 일로 만나고 싶은지 적어 주세요. 상대가 수락하면 두 분의 이메일과 전화번호가 서로에게 공개됩니다.", ph: "예: 저희 매장 인테리어를 상담받고 싶습니다", submit: "요청 보내기", ok: "요청을 보냈습니다. 수락하시면 알려 드립니다.", pending: "이미 보낸 요청이 있습니다.", limit: "오늘 보낼 수 있는 요청을 모두 보냈습니다.", error: "보내지 못했습니다. 잠시 후 다시 시도해 주세요." },
   en: { search: "Search business, name, keyword", all: "All industries", allRegion: "All regions", count: (n: number) => `${n}`, none: "No matching members", me: "My card", edit: "Edit my card",
     offer: "What we do", seeking: "Looking for", about: "About", web: "Website", phone: "Business phone", addr: "Address", tent: "Tent", years: (n: number) => `${n} yrs`, close: "Close",
-    empty: "Not filled in yet", ask: "Request an introduction", askHint: "Say what you would like to meet about. Contact details open once they accept.", ph: "e.g. I would like advice on our shop interior", submit: "Send request", ok: "Request sent. We will tell you when they respond.", pending: "You already have a pending request.", limit: "You have reached today's limit.", error: "Could not send. Please try again." },
+    empty: "Not filled in yet", ask: "Request an introduction", askHint: "Say what you would like to meet about. Once they accept, you will see each other's email and phone number.", ph: "e.g. I would like advice on our shop interior", submit: "Send request", ok: "Request sent. We will tell you when they respond.", pending: "You already have a pending request.", limit: "You have reached today's limit.", error: "Could not send. Please try again." },
 };
 
 export function Showcase({ items, locale, send, canSend }: { items: ShowItem[]; locale: "ko" | "en"; send: (to: string, message: string) => Promise<"ok" | "pending" | "limit" | "error">; canSend: boolean }) {
