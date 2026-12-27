@@ -6,7 +6,7 @@ import { Card, PageTitle } from "@/components/connect/ui";
 import { Avatar } from "@/components/connect/Avatar";
 import { Showcase, type ShowItem } from "@/components/connect/Showcase";
 
-type Req = { id: string; status: "pending" | "accepted" | "declined"; message: string; created_at: string; name: string; photo_url: string | null; business_name: string | null; industry: string | null; email?: string | null; phone?: string | null };
+type Req = { id: string; from_id?: string; to_id?: string; status: "pending" | "accepted" | "declined"; message: string; created_at: string; name: string; photo_url: string | null; business_name: string | null; industry: string | null; email?: string | null; phone?: string | null };
 
 async function sendRequest(to: string, message: string): Promise<"ok" | "pending" | "limit" | "error"> {
   "use server";
@@ -33,9 +33,17 @@ export default async function DirectoryPage() {
   const [{ data, error }, { data: rq }] = active
     ? await Promise.all([supabase.rpc("member_showcase"), supabase.rpc("my_connect_requests")])
     : [{ data: null, error: null }, { data: null }];
-  const items = (data ?? []) as ShowItem[];
-  const incoming = ((rq as { incoming?: Req[] } | null)?.incoming ?? []);
-  const outgoing = ((rq as { outgoing?: Req[] } | null)?.outgoing ?? []);
+  let items = (data ?? []) as ShowItem[];
+  // 영어 화면에서는 업종을 분류표의 영어 이름으로 보여 줍니다(직접 적은 업종은 적은 그대로).
+  if (en && items.length > 0) {
+    const { data: cats } = await supabase.from("industry_categories").select("id,name_en");
+    const byId = new Map((cats ?? []).map((c) => [c.id as number, c.name_en as string]));
+    items = items.map((i) => ({ ...i, industry: (i.category_id != null && byId.get(i.category_id)) || i.industry }));
+  }
+  const industryOf = new Map(items.map((i) => [i.id, i.industry]));
+  const named = (x: Req): Req => ({ ...x, industry: industryOf.get(x.from_id ?? x.to_id ?? "") ?? x.industry });
+  const incoming = ((rq as { incoming?: Req[] } | null)?.incoming ?? []).map(named);
+  const outgoing = ((rq as { outgoing?: Req[] } | null)?.outgoing ?? []).map(named);
   const pend = incoming.filter((x) => x.status === "pending");
   const met = incoming.filter((x) => x.status === "accepted");
   const contact = (x: Req) => x.status === "accepted" && (x.email || x.phone) ? (
