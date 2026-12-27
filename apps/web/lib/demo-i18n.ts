@@ -84,6 +84,21 @@ export function translateDemo(s: string): string {
 /** 표시 전용(입력칸 값이 아닌 곳): 시·도 이름 단독도 영어로 바꿉니다. */
 export const displayEn = (s: string): string => REGIONS[s] ?? translateDemo(s);
 
+// 이어 읽을 때 소리가 바뀌는 시·군·구 이름(로마자 표기법). 나머지는 글자대로 옮겨도 표기가 같습니다.
+const DISTRICT_SOUND: Record<string, string> = { 종로: "Jongno", 중랑: "Jungnang", 강릉: "Gangneung", 동래: "Dongnae", 울릉: "Ulleung", 밀양: "Miryang", 철원: "Cheorwon" };
+
+/** 표시 전용: 회원이 적은 한국 시·군·구("양평군", "성남시 분당구")를 로마자로 바꿉니다. 모르는 형식은 적은 그대로 둡니다. */
+export function districtEn(s: string): string {
+  const parts = s.trim().split(/\s+/).map((w) => {
+    if (DISTRICTS[w]) return DISTRICTS[w];
+    const m = /^([가-힣]{1,4})(시|군|구)$/.exec(w);
+    if (!m) return HAN.test(w) ? null : w;
+    const r = DISTRICT_SOUND[m[1]] ?? romanizeSyllables(m[1]);
+    return r[0].toUpperCase() + r.slice(1) + (m[2] === "시" ? "" : m[2] === "군" ? "-gun" : "-gu");
+  });
+  return parts.includes(null) ? s : parts.join(" ");
+}
+
 const HAN = /[가-힣]/;
 function walk(v: unknown): unknown {
   if (typeof v === "string") return HAN.test(v) ? (cache.get(v) ?? (cache.set(v, translateDemo(v)), cache.get(v))) : v;

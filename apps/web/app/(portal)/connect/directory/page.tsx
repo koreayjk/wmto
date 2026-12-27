@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/me";
 import { getPortalLocale } from "@/lib/locale";
+import { displayEn, districtEn } from "@/lib/demo-i18n";
 import { fmtDate } from "@/lib/format";
 import { Card, PageTitle } from "@/components/connect/ui";
 import { Avatar } from "@/components/connect/Avatar";
@@ -34,11 +35,12 @@ export default async function DirectoryPage() {
     ? await Promise.all([supabase.rpc("member_showcase"), supabase.rpc("my_connect_requests")])
     : [{ data: null, error: null }, { data: null }];
   let items = (data ?? []) as ShowItem[];
-  // 영어 화면에서는 업종을 분류표의 영어 이름으로 보여 줍니다(직접 적은 업종은 적은 그대로).
+  // 영어 화면에서는 업종을 분류표의 영어 이름으로, 지역은 로마자로 보여 줍니다(직접 적은 업종은 적은 그대로).
   if (en && items.length > 0) {
     const { data: cats } = await supabase.from("industry_categories").select("id,name_en");
     const byId = new Map((cats ?? []).map((c) => [c.id as number, c.name_en as string]));
-    items = items.map((i) => ({ ...i, industry: (i.category_id != null && byId.get(i.category_id)) || i.industry }));
+    items = items.map((i) => ({ ...i, industry: (i.category_id != null && byId.get(i.category_id)) || i.industry,
+      region: i.region && displayEn(i.region), district: i.district && districtEn(i.district), chapter: i.chapter && displayEn(i.chapter) }));
   }
   const industryOf = new Map(items.map((i) => [i.id, i.industry]));
   const named = (x: Req): Req => ({ ...x, industry: industryOf.get(x.from_id ?? x.to_id ?? "") ?? x.industry });
