@@ -1,3 +1,4 @@
+import { demoTitleFilter } from "@/lib/demo";
 import Link from "next/link";
 import { requireMe, hasMission } from "@/lib/me";
 import { fill, getMessages } from "@/lib/i18n";
@@ -62,6 +63,7 @@ export default async function ConnectHome({ searchParams }: { searchParams: Prom
   const { data: ev } = await supabase
     .from("events")
     .select("id,title,start_at,meeting_url")
+    .filter(...demoTitleFilter(me.email))
     .gte("start_at", new Date(Date.now() - 2 * 3600_000).toISOString())
     .order("start_at")
     .limit(3);

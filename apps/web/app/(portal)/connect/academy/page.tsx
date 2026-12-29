@@ -1,3 +1,4 @@
+import { demoTitleFilter } from "@/lib/demo";
 import { requireMe, hasMission } from "@/lib/me";
 import { getMessages } from "@/lib/i18n";
 import { getPortalLocale } from "@/lib/locale";
@@ -43,7 +44,7 @@ export default async function Academy({ searchParams }: { searchParams: Promise<
   const { me, supabase } = await requireMe();
   const t = getMessages(locale).connect.academy;
   // 역할별 공개 범위는 DB 정책(academy_read)이 적용합니다.
-  const { data } = await supabase.from("academy_videos").select("id,title,description,video_url,category,published_at").order("published_at", { ascending: false }).limit(200);
+  const { data } = await supabase.from("academy_videos").select("id,title,description,video_url,category,published_at").filter(...demoTitleFilter(me.email)).order("published_at", { ascending: false }).limit(200);
   const { data: done } = await supabase.from("academy_completions").select("video_id,completed_at").eq("member_id", me.id);
   const doneSet = new Set((done ?? []).map((d) => d.video_id as string));
   const recent = (done ?? []).filter((d) => Date.now() - new Date(d.completed_at as string).getTime() < 90 * 86400000).length;
